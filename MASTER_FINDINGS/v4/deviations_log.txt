@@ -159,3 +159,110 @@ Diagnostic trail (read-only forensic evidence):
 ================================================================================
 END OF DEVIATION ENTRY 1
 ================================================================================
+
+
+================================================================================
+DEVIATION ENTRY 2 — ZC / ZS OVERNIGHT BUCKET CORRECTION
+================================================================================
+Date adopted: 2026-04-15
+Phase identifying the issue: A1 inventory FINAL (v4_a1_raw_window_check_FINAL.csv
+                              showed ZC/ZS Overnight and Full session at
+                              0% coverage with 88-91% partial samples)
+
+Original plan (per preregistration_v4.txt Section 3, ZC_ZS_5 scheme):
+  ZC, ZS Overnight     bucket NY window = 19:00 prior day -> 09:30 same day
+  ZC, ZS Full session  bucket NY window = 19:00 prior day -> 14:20 same day
+
+Issue identified:
+  All raw MBO files for ZC and ZS overnight cover only 01:00-13:45 UTC,
+  i.e. 20:00 NY prior day -> 08:45 NY same day (during EST). This is
+  not a data acquisition gap. CBOT agricultural electronic hours on
+  CME Globex are:
+    Overnight   19:00 CT -> 07:45 CT  (= 20:00 NY -> 08:45 NY EST)
+    Day session 08:30 CT -> 13:20 CT  (= 09:30 NY -> 14:20 NY EST)
+    Venue is CLOSED 07:45-08:30 CT (= 08:45-09:30 NY) — 45-min daily
+    pre-open break.
+
+  F1 per-instrument convention check (A1d_filename_conventions_per_instrument.csv)
+  confirms convention Y parsing is correct for ZC/ZS. Five sample files
+  read with databento.DBNStore for each of ZC and ZS verify the actual
+  UTC ranges match the filename-stated 0100-1345UTC, with no truncation
+  or download error. The pre-registered window 19:00-09:30 NY simply
+  inherited the equity-session pattern and does not match the CBOT ag
+  venue schedule.
+
+  Per-cell impact at original spec:
+    ZC Overnight:    measured 88% per-day coverage, 0/250 days COVERED
+    ZC Full session: measured 91% per-day coverage, 0/250 days COVERED
+    ZS Overnight:    measured 88% per-day coverage, 0/250 days COVERED
+    ZS Full session: measured 91% per-day coverage, 0/250 days COVERED
+
+Rule adopted:
+  Amend ZC and ZS bucket definitions to match actual venue hours.
+  No re-download is needed because the "missing" 19:00-20:00 NY and
+  08:45-09:30 NY periods correspond to venue-closed time — Databento
+  has no data for those windows because the exchange has no data
+  for those windows.
+
+  ZC, ZS Overnight    AMENDED: 20:00 prior day NY -> 08:45 same day NY
+                                (765 min normal duration)
+  ZC, ZS Full session AMENDED: union of two non-contiguous segments —
+                                 segment A: 20:00 prior day NY -> 08:45 same day NY
+                                 segment B: 09:30 same day NY -> 14:20 same day NY
+                                Total normal coverage 1055 min; the
+                                45-min venue-closed gap 08:45-09:30 NY
+                                is excluded from the denominator.
+
+  All other ZC/ZS buckets (Open 09:30-10:30, Morning 10:30-12:30,
+  Afternoon 12:30-14:20) are unchanged.
+
+Choice of amend-bucket vs re-download:
+  Amend-bucket selected. Re-download was ruled out on first principles —
+  the request would target time periods during which CBOT agricultural
+  futures are not trading on CME Globex. The exchange does not produce
+  MBO events during those periods, so a re-download would return empty
+  or near-empty files (file count would increase but event count would
+  not). The 19:00-20:00 NY and 08:45-09:30 NY windows are venue-closed
+  by published CME schedule, not data acquisition failures.
+
+Source documentation:
+  https://www.cmegroup.com/markets/agriculture/grains/corn.contractSpecs.html
+    Section: "Hours" — Sun-Fri 19:00-07:45 & 08:30-13:20 CT
+  https://www.cmegroup.com/markets/agriculture/oilseeds/soybean.contractSpecs.html
+    Section: "Hours" — Sun-Fri 19:00-07:45 & 08:30-13:20 CT
+  https://www.cmegroup.com/trading-hours.html
+    CBOT Grains and Oilseeds row.
+
+Diagnostic trail:
+  MASTER_FINDINGS/v4/A1d_filename_conventions_per_instrument.csv
+  MASTER_FINDINGS/v4/A1_raw_data_window_check_FINAL.csv  (ZC/ZS rows
+    showing 88-91% partial-sample evidence at original spec)
+
+Impact on central null hypothesis (Section 1 of preregistration):
+  Negligible. ZC and ZS Overnight and Full session retain full 250-day
+  samples (less any half-session adjustments per Deviation Entry 1).
+  The bucket definitions move to match venue reality; no test
+  observations are dropped.
+
+Impact on cross-design agreement rule (Section 8):
+  None. Designs A, B, and C all use the same bucket definitions. The
+  amendment applies uniformly to all three designs for ZC and ZS.
+
+Impact on multiple testing correction (Section 6):
+  None. The 1,104-comparison count (46 cells x 4 horizons x 2 feature
+  sets x 3 designs) is unchanged. Bonferroni alpha 0.0000453 unchanged.
+
+Pre-registration sections affected:
+  Section 3: Bucket definitions (ZC_ZS_5 scheme) — the text
+             "Overnight 19:00-09:30 NY" is amended to
+             "Overnight 20:00-08:45 NY (CBOT ag electronic overnight)";
+             "Full session 19:00-14:20 NY" is amended to
+             "Full session = union(20:00 prior NY -> 08:45 NY,
+                                    09:30 NY -> 14:20 NY)
+              (CBOT ag electronic overnight + day session, with the
+              45-min venue-closed pre-open break excluded)".
+  Sections 1, 2, 6, 8: Unchanged.
+
+================================================================================
+END OF DEVIATION ENTRY 2
+================================================================================
