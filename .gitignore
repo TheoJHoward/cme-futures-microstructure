@@ -1,0 +1,82 @@
+# v4 pre-registration repo: tracks methodology, not data.
+# Raw and processed parquet data live in-place but are not versioned.
+
+# ===== Large data directories (never commit) =====
+# Anchored to repo root so they do NOT match v4/processed, v4/results.
+/raw_data/
+/processed/
+/results/
+/USB_ALL_PHASES/
+/pc2_transfer/
+/transfer/
+/live_sessions/
+
+# ===== v4/processed and v4/results: ignore contents, keep skeleton =====
+# Using whitelist-style patterns so .gitkeep stubs can be committed.
+v4/processed/*
+!v4/processed/.gitkeep
+!v4/processed/es/
+v4/processed/es/*
+!v4/processed/es/.gitkeep
+
+v4/results/*
+!v4/results/.gitkeep
+!v4/results/designA/
+!v4/results/designB/
+!v4/results/designC/
+!v4/results/pooled/
+!v4/results/leakage/
+!v4/results/trading_sim/
+!v4/results/signals/
+v4/results/designA/*
+!v4/results/designA/.gitkeep
+v4/results/designB/*
+!v4/results/designB/.gitkeep
+v4/results/designC/*
+!v4/results/designC/.gitkeep
+v4/results/pooled/*
+!v4/results/pooled/.gitkeep
+v4/results/leakage/*
+!v4/results/leakage/.gitkeep
+v4/results/trading_sim/*
+!v4/results/trading_sim/.gitkeep
+v4/results/signals/*
+!v4/results/signals/.gitkeep
+
+# ===== Binary / data files (safety net) =====
+*.parquet
+*.dbn.zst
+*.dbn
+*.zst
+*.zip
+*.7z
+*.tar
+*.tar.gz
+*.pkl
+*.pickle
+*.h5
+*.hdf5
+*.npy
+*.npz
+
+# ===== Generated PDFs (track .docx source only) =====
+*.pdf
+
+# ===== Python / editor junk =====
+__pycache__/
+*.pyc
+*.pyo
+.ipynb_checkpoints/
+.vscode/
+.idea/
+*.swp
+~$*
+
+# ===== Stray test outputs at repo root =====
+test_err.txt
+test_out.txt
+
+# ===== OneDrive / Windows junk =====
+Thumbs.db
+desktop.ini
+*.lnk
