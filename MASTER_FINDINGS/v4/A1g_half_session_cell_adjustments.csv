@@ -1,0 +1,47 @@
+inst,bucket,n_invalid_days_2025,n_partial_days_2025
+ES,Asia overnight,0,0
+ES,Europe overnight,0,0
+ES,Open,0,1
+ES,Morning,1,0
+ES,Midday,1,3
+ES,Afternoon-close,4,0
+ES,Full session,0,4
+NQ,Asia overnight,0,0
+NQ,Europe overnight,0,0
+NQ,Open,0,1
+NQ,Morning,1,0
+NQ,Midday,1,3
+NQ,Afternoon-close,4,0
+NQ,Full session,0,4
+CL,Asia overnight,0,0
+CL,Europe overnight,0,0
+CL,Open,0,0
+CL,Morning,0,0
+CL,Midday,0,0
+CL,Afternoon-close,3,0
+CL,Full session,0,3
+GC,Asia overnight,0,0
+GC,Europe overnight,0,0
+GC,Open,0,0
+GC,Morning,0,0
+GC,Midday,0,0
+GC,Afternoon-close,3,0
+GC,Full session,0,3
+ZC,Overnight,0,0
+ZC,Open,0,0
+ZC,Morning,0,0
+ZC,Afternoon,4,0
+ZC,Full session,0,4
+ZS,Overnight,0,0
+ZS,Open,0,0
+ZS,Morning,0,0
+ZS,Afternoon,4,0
+ZS,Full session,0,4
+HE,Open,0,0
+HE,Morning,0,0
+HE,Afternoon,4,0
+HE,Full session,0,4
+LE,Open,0,0
+LE,Morning,0,0
+LE,Afternoon,4,0
+LE,Full session,0,4

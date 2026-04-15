@@ -1,0 +1,33 @@
+date,day_of_week,label,inst,early_close_time_NY,confidence,source
+2025-01-09,Thursday,National Day of Mourning (Carter),ES,2025-01-09 09:30 NY,CONFIRMED (CME press release),https://www.cmegroup.com/media-room/press-releases/2025/12/30/cme_group_announcestradinghoursforusnationaldayofmourningtohonor.html
+2025-01-09,Thursday,National Day of Mourning (Carter),NQ,2025-01-09 09:30 NY,CONFIRMED (CME press release),https://www.cmegroup.com/media-room/press-releases/2025/12/30/cme_group_announcestradinghoursforusnationaldayofmourningtohonor.html
+2025-01-09,Thursday,National Day of Mourning (Carter),CL,NORMAL,CONFIRMED (CME press release),https://www.cmegroup.com/media-room/press-releases/2025/12/30/cme_group_announcestradinghoursforusnationaldayofmourningtohonor.html
+2025-01-09,Thursday,National Day of Mourning (Carter),GC,NORMAL,CONFIRMED (CME press release),https://www.cmegroup.com/media-room/press-releases/2025/12/30/cme_group_announcestradinghoursforusnationaldayofmourningtohonor.html
+2025-01-09,Thursday,National Day of Mourning (Carter),ZC,2025-01-09 13:15 NY,CONFIRMED (CME press release),https://www.cmegroup.com/media-room/press-releases/2025/12/30/cme_group_announcestradinghoursforusnationaldayofmourningtohonor.html
+2025-01-09,Thursday,National Day of Mourning (Carter),ZS,2025-01-09 13:15 NY,CONFIRMED (CME press release),https://www.cmegroup.com/media-room/press-releases/2025/12/30/cme_group_announcestradinghoursforusnationaldayofmourningtohonor.html
+2025-01-09,Thursday,National Day of Mourning (Carter),HE,2025-01-09 13:15 NY,CONFIRMED (CME press release),https://www.cmegroup.com/media-room/press-releases/2025/12/30/cme_group_announcestradinghoursforusnationaldayofmourningtohonor.html
+2025-01-09,Thursday,National Day of Mourning (Carter),LE,2025-01-09 13:15 NY,CONFIRMED (CME press release),https://www.cmegroup.com/media-room/press-releases/2025/12/30/cme_group_announcestradinghoursforusnationaldayofmourningtohonor.html
+2025-07-03,Thursday,Day before Independence Day,ES,2025-07-03 13:00 NY,PROVISIONAL (confirm against CME PDF),https://www.cmegroup.com/trading-hours.html
+2025-07-03,Thursday,Day before Independence Day,NQ,2025-07-03 13:00 NY,PROVISIONAL (confirm against CME PDF),https://www.cmegroup.com/trading-hours.html
+2025-07-03,Thursday,Day before Independence Day,CL,2025-07-03 14:30 NY,PROVISIONAL (confirm against CME PDF),https://www.cmegroup.com/trading-hours.html
+2025-07-03,Thursday,Day before Independence Day,GC,2025-07-03 14:00 NY,PROVISIONAL (confirm against CME PDF),https://www.cmegroup.com/trading-hours.html
+2025-07-03,Thursday,Day before Independence Day,ZC,2025-07-03 13:05 NY,PROVISIONAL (confirm against CME PDF),https://www.cmegroup.com/trading-hours.html
+2025-07-03,Thursday,Day before Independence Day,ZS,2025-07-03 13:05 NY,PROVISIONAL (confirm against CME PDF),https://www.cmegroup.com/trading-hours.html
+2025-07-03,Thursday,Day before Independence Day,HE,2025-07-03 13:05 NY,PROVISIONAL (confirm against CME PDF),https://www.cmegroup.com/trading-hours.html
+2025-07-03,Thursday,Day before Independence Day,LE,2025-07-03 13:05 NY,PROVISIONAL (confirm against CME PDF),https://www.cmegroup.com/trading-hours.html
+2025-11-28,Friday,Day after Thanksgiving,ES,2025-11-28 13:00 NY,PROVISIONAL (confirm against CME PDF),https://www.cmegroup.com/trading-hours.html
+2025-11-28,Friday,Day after Thanksgiving,NQ,2025-11-28 13:00 NY,PROVISIONAL (confirm against CME PDF),https://www.cmegroup.com/trading-hours.html
+2025-11-28,Friday,Day after Thanksgiving,CL,2025-11-28 14:30 NY,PROVISIONAL (confirm against CME PDF),https://www.cmegroup.com/trading-hours.html
+2025-11-28,Friday,Day after Thanksgiving,GC,2025-11-28 14:00 NY,PROVISIONAL (confirm against CME PDF),https://www.cmegroup.com/trading-hours.html
+2025-11-28,Friday,Day after Thanksgiving,ZC,2025-11-28 13:05 NY,PROVISIONAL (confirm against CME PDF),https://www.cmegroup.com/trading-hours.html
+2025-11-28,Friday,Day after Thanksgiving,ZS,2025-11-28 13:05 NY,PROVISIONAL (confirm against CME PDF),https://www.cmegroup.com/trading-hours.html
+2025-11-28,Friday,Day after Thanksgiving,HE,2025-11-28 13:05 NY,PROVISIONAL (confirm against CME PDF),https://www.cmegroup.com/trading-hours.html
+2025-11-28,Friday,Day after Thanksgiving,LE,2025-11-28 13:05 NY,PROVISIONAL (confirm against CME PDF),https://www.cmegroup.com/trading-hours.html
+2025-12-24,Wednesday,Christmas Eve,ES,2025-12-24 13:00 NY,PROVISIONAL (confirm against CME PDF),https://www.cmegroup.com/trading-hours.html
+2025-12-24,Wednesday,Christmas Eve,NQ,2025-12-24 13:00 NY,PROVISIONAL (confirm against CME PDF),https://www.cmegroup.com/trading-hours.html
+2025-12-24,Wednesday,Christmas Eve,CL,2025-12-24 14:30 NY,PROVISIONAL (confirm against CME PDF),https://www.cmegroup.com/trading-hours.html
+2025-12-24,Wednesday,Christmas Eve,GC,2025-12-24 14:00 NY,PROVISIONAL (confirm against CME PDF),https://www.cmegroup.com/trading-hours.html
+2025-12-24,Wednesday,Christmas Eve,ZC,2025-12-24 13:05 NY,PROVISIONAL (confirm against CME PDF),https://www.cmegroup.com/trading-hours.html
+2025-12-24,Wednesday,Christmas Eve,ZS,2025-12-24 13:05 NY,PROVISIONAL (confirm against CME PDF),https://www.cmegroup.com/trading-hours.html
+2025-12-24,Wednesday,Christmas Eve,HE,2025-12-24 13:05 NY,PROVISIONAL (confirm against CME PDF),https://www.cmegroup.com/trading-hours.html
+2025-12-24,Wednesday,Christmas Eve,LE,2025-12-24 13:05 NY,PROVISIONAL (confirm against CME PDF),https://www.cmegroup.com/trading-hours.html

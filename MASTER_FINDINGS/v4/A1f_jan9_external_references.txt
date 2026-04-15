@@ -1,0 +1,108 @@
+========================================================================
+D3 — External references for 2025-01-09 CME activity
+========================================================================
+
+FINDING — DEFINITIVE
+========================================================================
+
+Thursday, January 9, 2025 was the U.S. National Day of Mourning for
+former President Jimmy Carter. CME Group announced modified trading
+hours more than a week in advance (Dec 30, 2024):
+
+  "U.S. equity markets will be open until 8:30 a.m. CT on January 9.
+   All U.S. equity options expiring on January 9 will be moved to
+   expire on January 8."
+
+  "Interest rates and agricultural markets will close at 12:15 p.m.
+   CT on Thursday, January 9. BrokerTec U.S. Repo and Treasury
+   products will have an early close of 2:30 p.m."
+
+  "All products trading on CME Globex will reopen at their regularly
+   scheduled time on January 9 for a trade date of January 10."
+
+Time conversions (Jan 9 was in CST/EST, standard time):
+  8:30 a.m. CT  =  9:30 a.m. ET  =  14:30 UTC
+
+SOURCES
+========================================================================
+
+Primary (CME Group):
+  https://www.cmegroup.com/media-room/press-releases/2025/12/30/cme_group_announcestradinghoursforusnationaldayofmourningtohonor.html
+  https://investor.cmegroup.com/news-releases/news-release-details/cme-group-announces-trading-hours-us-national-day-mourning-honor
+
+Mirrors / independent confirmation:
+  https://www.prnewswire.com/news-releases/cme-group-announces-trading-hours-for-us-national-day-of-mourning-to-honor-former-president-jimmy-carter-302340379.html
+  https://www.nasdaq.com/press-release/cme-group-announces-trading-hours-us-national-day-mourning-honor-former-president
+  https://www.stocktitan.net/news/CME/cme-group-announces-trading-hours-for-u-s-national-day-of-mourning-m5kw34fg9jbu.html
+  https://optimusfutures.com/blog/special-notice-national-day-of-mourning-president-jimmy-carter-january-9th-2025-exchange-hours/
+  https://edgeclear.com/news-adjusted-trading-hours-for-january-9-to-honor-former-president/
+  https://www.ampfutures.com/news/us-national-day-of-mourning-for-former-president-jimmy-carter
+
+INTERPRETATION
+========================================================================
+
+The ES early close at 14:30 UTC coincides *exactly* with the observed
+end of the MBO stream at 2025-01-09 14:30:00.129 UTC. The 1,715-event
+"burst" at 14:30:00.128-14:30:00.129 UTC is the exchange-generated
+bulk-cancel sweep that clears the book when the session closes
+(see D1 findings — 100% action='C', cancels of pre-existing orders,
+prices scattered across 533 levels across the entire book, single
+sequence arc 40913285-40913335 continuing +2 from the previous chunk's
+last sequence 40913283 with no discontinuity, final event flag=128
+F_LAST marking end-of-stream).
+
+Databento is not degraded. CME did not have an outage. The market
+was simply closed from 14:30 UTC onwards by pre-announced decision.
+
+NO OUTAGE RECORDS FOUND for Jan 9 2025
+========================================================================
+
+Searched cmegroup.com alerts, databento status page, Bloomberg, CNBC,
+news archives. The only CME-side operational incident found in 2025
+was the Nov 27-28 CyrusOne data-center cooling failure — unrelated to
+Jan 9.
+
+Databento issue tracker shows known degraded-data advisories for
+various days, but none for 2025-01-09:
+  https://issues.databento.com/b/6vrl98vl/feature-ideas/degraded-glbxmdp3-data-on-2024-08-09
+  https://issues.databento.com/b/6vrl98vl/feature-ideas/degraded-data-for-es-futures-on-some-days-in-2014-on-glbxmdp3
+  https://issues.databento.com/b/6vrl98vl/feature-ideas/inconsistencies-with-regenerated-glbxmdp3-data
+
+CONCLUSION — which of the three paths
+========================================================================
+
+Path A (retry download):       REJECTED — three identical pulls is
+                                the correct answer; there is nothing
+                                to download after 14:30:00.129 UTC.
+Path B (pre-reg exclusion):    REQUIRED, but not for the reason we
+                                initially suspected (corruption).
+                                Jan 9 is a half-session day during
+                                the ES RTH window (09:30-16:00 NY),
+                                so it has zero RTH coverage after
+                                09:30 NY == 14:30 UTC by design, not
+                                by failure.
+Path C (Databento support):    NOT NEEDED — their data is correct.
+
+RECOMMENDED PRE-REGISTRATION AMENDMENT
+========================================================================
+
+Exclude 2025-01-09 from any RTH-window analysis (09:30-16:00 NY) for
+U.S. equity index futures (ES, NQ) on grounds of venue-scheduled
+early close. This is a clean ex-ante exclusion — the rule is
+"exclude half-sessions where venue close occurs within the analysis
+window" — and it applies across the 8 instruments only where the
+venue was subject to the day-of-mourning hours:
+
+  ES, NQ             — early close 8:30 a.m. CT (14:30 UTC)
+  CL (crude)          — CME NYMEX energy: also early close per CME
+                        announcement (confirm exact time)
+  GC (gold)           — COMEX metals: early close per CME
+                        announcement (confirm exact time)
+  ZC (corn), ZS (soy) — CBOT ag: early close 12:15 p.m. CT
+                        (18:15 UTC) — still truncates most of RTH
+  HE, LE              — CME livestock: check product-specific
+                        schedule (livestock has its own window)
+
+Before A2, verify early-close status for each of the 8 instruments
+on Jan 9 via CME holiday calendar / product-specific announcements,
+and apply the same exclusion rule consistently.

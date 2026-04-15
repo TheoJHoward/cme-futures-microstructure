@@ -1,0 +1,161 @@
+DEVIATIONS LOG v4
+================
+
+This file documents deviations from preregistration_v4.txt that became
+necessary during analysis. Per the pre-registration's Section 10, the
+original pre-registration text is never modified; deviations are appended
+here with date, justification, and impact.
+
+This file is committed to git after every entry. The git history serves
+as the timestamped record of when each deviation was identified and adopted.
+
+
+================================================================================
+DEVIATION ENTRY 1 — VENUE HALF-SESSION EXCLUSION RULE
+================================================================================
+Date adopted: 2026-04-15
+Phase identifying the issue: A1d (Jan 9 anomaly investigation),
+                               confirmed in A1f (diagnostics D1-D3)
+
+Original plan (per preregistration Section 2):
+  Calendar period: January 2, 2025 through December 31, 2025.
+  Approximately 250 trading days per instrument.
+  No special handling specified for half-session days.
+
+Issue identified:
+  2025-01-09 was the U.S. National Day of Mourning for President Jimmy
+  Carter. CME modified-session schedule applied:
+    ES, NQ (equity)         — closed 08:30 CT (14:30 UTC / 09:30 NY)
+    ZC, ZS, HE, LE (ag+livestock) — closed 12:15 CT (18:15 UTC / 13:15 NY)
+    CL (energy)             — NORMAL hours
+    GC (metals)             — NORMAL hours
+
+  Three independent Databento download attempts for Jan 9 ES
+  14:30–21:15 UTC returned byte-identical 1,715-event files spanning
+  0.522 ms at 14:30:00.128 UTC. Diagnostic D1 established this is the
+  exchange-generated close-of-session bulk cancel sweep (100% action=C,
+  cancels of pre-existing book orders, prices scattered across 533
+  distinct levels, sequence numbers consecutive with the prior file
+  with no discontinuity, final event flag=128 F_LAST marking
+  end-of-stream). Diagnostic D3 confirmed via CME's public
+  announcement that ES equity markets were closed from 14:30 UTC
+  onwards on Jan 9, 2025. The data is correct; the market was closed.
+
+Rule adopted (general, not Jan-9-specific):
+  For any trading day where a venue's modified close falls within an
+  analysis bucket's NY window, that bucket's data for that day is
+  treated as follows:
+    - If venue close is AT OR BEFORE the bucket's start time:
+        bucket is INVALID for that day.
+        Day is excluded from that bucket's sample (removed from
+        expected_days denominator; not counted as a missing observation).
+    - If venue close is AT OR AFTER the bucket's end time:
+        bucket is VALID, no exclusion.
+    - If venue close falls WITHIN the bucket:
+        Compute usable_minutes = (close_ny - bucket_start_ny) in minutes.
+        If usable_minutes / bucket_normal_duration_minutes >= 0.5:
+            bucket is PARTIAL-KEPT. Day is kept in the sample; the
+            bucket is treated as having valid data for that day.
+        Else:
+            bucket is INVALID for that day. Day is excluded from that
+            bucket's sample (denominator-adjusted, not a hole).
+
+  The 50% threshold is a judgment call made ex ante in the deviation
+  log rather than post-hoc per cell. Rationale: a bucket with >=50% of
+  its normal duration available retains enough intrabucket variance
+  for within-bucket microstructure estimates to be stable; below 50%,
+  the bucket becomes dominated by boundary effects (rapid open or
+  close activity) and its moments are not comparable to the rest of
+  the year. This threshold is applied uniformly across all 46 cells
+  and all half-session days.
+
+Days affected by this rule:
+  2025-01-09 (Thu)   — National Day of Mourning (Carter).
+                        CONFIRMED via CME press release.
+  2025-07-03 (Thu)   — Day before Independence Day.
+                        Standard annual early close. PROVISIONAL times
+                        pending CME calendar PDF confirmation before
+                        A2 analysis reaches July 2025 data.
+  2025-11-28 (Fri)   — Day after Thanksgiving.
+                        Standard annual early close. PROVISIONAL.
+  2025-12-24 (Wed)   — Christmas Eve.
+                        Standard annual early close. PROVISIONAL.
+
+  Full per-instrument/per-day early-close times are recorded in
+  MASTER_FINDINGS/v4/A1g_all_half_sessions_2025.csv. The PROVISIONAL
+  rows will be verified against the CME holiday PDF before the analysis
+  reaches the relevant months; any change to close-minute values
+  produces a corrective entry in this log.
+
+Per-instrument-per-bucket validity for Jan 9 (reference):
+  See MASTER_FINDINGS/v4/A1g_jan9_per_bucket_validity.csv
+
+  Summary: 46 cells total
+    28 VALID         (bucket unaffected)
+     8 PARTIAL-KEPT  (≥50% usable)
+    10 INVALID       (day removed from that cell's sample)
+
+  INVALID cells for Jan 9:
+    ES: Morning, Midday, Afternoon-close
+    NQ: Morning, Midday, Afternoon-close
+    ZC: Afternoon
+    ZS: Afternoon
+    HE: Afternoon
+    LE: Afternoon
+
+Impact on analysis:
+  Sample-size reduction per affected (inst, bucket) cell:
+    - Minimum: 1 day (Jan 9 only) for cells affected only by Jan 9.
+    - Maximum: 4 days (all four 2025 half-sessions) for cells where
+      all four half-session dates classify as INVALID.
+  At 250 trading days baseline, worst-case reduction is 4/250 = 1.6%.
+  Best case is no reduction (VALID cells across all half-session days).
+
+  Quantitative per-cell adjustments are recorded in
+  MASTER_FINDINGS/v4/A1g_half_session_cell_adjustments.csv and applied
+  by the A1 inventory re-run (see A1_raw_data_window_check_FINAL.csv).
+
+Impact on central null hypothesis (Section 1 of preregistration):
+  Negligible. At most 4 trading days per affected cell removed from
+  denominators; does not alter the cross-design holdout structure.
+
+Impact on cross-design agreement rule (Section 8):
+  None. The rule applies uniformly across Designs A, B, and C. No
+  cell-level interpretation is altered. The rule is applied BEFORE
+  any holdout block is evaluated, so a half-session-INVALID day
+  that happens to fall in a Design A holdout block is simply not
+  counted as a test observation for that cell, not treated as a
+  missing prediction.
+
+Pre-registration sections affected:
+  Section 2: Calendar period — the text "Approximately 250 trading
+             days per instrument" is implicitly amended to "Approximately
+             250 trading days per instrument, with venue half-session
+             exclusions applied per the rule above; effective sample
+             size per (instrument, bucket) cell is in the range
+             246-250 depending on half-session overlap."
+  Section 3: Bucket definitions — unchanged. The rule operates on top
+             of the pre-registered bucket definitions without
+             modifying them.
+  Section 6: Multiple testing correction — the 1,104 comparison count
+             (46 cells × 4 horizons × 2 feature sets × 3 designs) is
+             unchanged. Bonferroni alpha 0.0000453 unchanged.
+
+Source documentation (Jan 9, primary):
+  https://www.cmegroup.com/media-room/press-releases/2025/12/30/cme_group_announcestradinghoursforusnationaldayofmourningtohonor.html
+  https://investor.cmegroup.com/news-releases/news-release-details/cme-announces-trading-hours-us-national-day-mourning-honor
+  https://www.prnewswire.com/news-releases/cme-group-announces-trading-hours-for-us-national-day-of-mourning-to-honor-former-president-jimmy-carter-302340379.html
+
+Source documentation (other 2025 half-sessions):
+  https://www.cmegroup.com/trading-hours.html
+  https://www.cmegroup.com/tools-information/holiday-calendar/
+
+Diagnostic trail (read-only forensic evidence):
+  MASTER_FINDINGS/v4/A1f_jan9_burst_pattern_analysis.csv   (D1)
+  MASTER_FINDINGS/v4/A1f_jan9_databento_metadata.txt       (D2)
+  MASTER_FINDINGS/v4/A1f_jan9_external_references.txt      (D3)
+  MASTER_FINDINGS/v4/A1e_jan9_recovery_verification.csv    (V1 FAIL)
+
+================================================================================
+END OF DEVIATION ENTRY 1
+================================================================================

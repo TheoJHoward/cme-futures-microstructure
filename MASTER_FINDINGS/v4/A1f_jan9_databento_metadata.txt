@@ -1,0 +1,76 @@
+========================================================================
+D2 — Databento dataset condition metadata for Jan 8-10 2025 ES
+========================================================================
+
+STATUS: PARTIAL — blocked on DATABENTO_API_KEY.
+
+The DATABENTO_API_KEY environment variable is not set in this shell,
+so client.metadata.get_dataset_condition() and get_record_count()
+could not be called. Attempting db.Historical() with no key raises:
+
+    "invalid API key, was None"
+
+Searched for a stored credential at:
+  - $DATABENTO_API_KEY                         NOT SET
+  - C:/Users/ttbea/.databento/                 missing
+  - C:/Users/ttbea/AppData/Roaming/databento/  missing
+  - C:/Users/ttbea/AppData/Local/databento/    missing
+  - Any .env under MBO_2025/                   none found
+  - reconciliation.py hard-codes: os.environ.get("DATABENTO_API_KEY")
+
+To complete D2, set the key in this shell and re-run
+  python C:/MBO_data/v4_a1f_d2_databento_meta.py
+
+    PowerShell: $env:DATABENTO_API_KEY = "db-..."
+    cmd.exe   : set DATABENTO_API_KEY=db-...
+    bash      : export DATABENTO_API_KEY=db-...
+
+That said, D1 + D3 together now give a *definitive* answer to the
+underlying question (see the summary below). The D2 condition-metadata
+query is no longer on the critical path — it would only corroborate
+what we already know. Re-run is optional.
+
+========================================================================
+WHAT D2 WOULD HAVE CHECKED (for the record)
+========================================================================
+
+Planned queries (all via databento.Historical().metadata):
+
+  get_dataset_condition(dataset='GLBX.MDP3',
+                         start_date='2025-01-08', end_date='2025-01-08')
+  get_dataset_condition(dataset='GLBX.MDP3',
+                         start_date='2025-01-09', end_date='2025-01-09')
+  get_dataset_condition(dataset='GLBX.MDP3',
+                         start_date='2025-01-10', end_date='2025-01-10')
+  get_dataset_condition(dataset='GLBX.MDP3',
+                         start_date='2025-01-07', end_date='2025-01-15')
+
+  get_dataset_range(dataset='GLBX.MDP3')
+
+  get_record_count(dataset='GLBX.MDP3', schema='mbo',
+                   symbols='ES.v.0', stype_in='continuous',
+                   start='2025-01-09T14:30:00',
+                   end='2025-01-09T21:00:00')
+  (and same for 2025-01-08, 2025-01-10)
+
+  get_record_count(dataset='GLBX.MDP3', schema='mbo',
+                   symbols='ESH5', stype_in='raw_symbol',
+                   start='2025-01-09T14:30:00',
+                   end='2025-01-09T21:00:00')
+  (and same for 2025-01-08, 2025-01-10)
+
+  get_record_count(dataset='GLBX.MDP3', schema='mbo',
+                   symbols='ES.FUT', stype_in='parent',
+                   start='2025-01-09T00:00:00',
+                   end='2025-01-09T23:59:59')
+  (and same for 2025-01-08, 2025-01-10)
+
+EXPECTED RESULTS (prediction, to be confirmed when D2 is re-run):
+
+  - Jan 9 condition: 'available' (not 'degraded') — Databento's feed
+    is fine; the venue closed early.
+  - Jan 9 14:30-21:00 record_count: ~1,715 (matches what we pulled)
+  - Jan 8 14:30-21:00 record_count: ~8-10 million (normal day)
+  - Jan 10 14:30-21:00 record_count: ~8-10 million (normal day)
+  - Jan 9 00:00-14:30 record_count: several million (overnight Globex
+    session ran normally through the pre-market)
