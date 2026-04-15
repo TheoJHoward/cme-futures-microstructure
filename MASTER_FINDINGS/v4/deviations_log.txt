@@ -266,3 +266,192 @@ Pre-registration sections affected:
 ================================================================================
 END OF DEVIATION ENTRY 2
 ================================================================================
+
+
+================================================================================
+DEVIATION ENTRY 3 — FILENAME CONVENTION CORRECTION (Y -> Z) AND A1 PARSER FIX
+================================================================================
+Date adopted: 2026-04-15
+Phase identifying the issue: FV1/FV2/FV3 verification tasks run post-F1
+                              (A1d_filename_conventions_RESOLVED.csv)
+
+Original claim to be corrected:
+  The F1 per-instrument convention check (committed in
+  MASTER_FINDINGS/v4/A1d_filename_conventions_per_instrument.csv and
+  reported in A1_FINAL_v2_summary.txt) concluded that Convention Y
+  (filename date = UTC END date; start pushed back by one day when
+  start HHMM >= end HHMM) is universal across all 8 instruments.
+  The A1 inventory FINAL v2 parser (v4_a1_raw_window_check_FINAL_v2.py,
+  function parse_file lines 110-126) encoded this Y convention.
+
+Why F1 was methodologically flawed:
+  Convention Y and Convention Z (filename date = CME trade-date label,
+  i.e. the NY-trading-day label that rolls at 17:00 CT / 18:00 NY —
+  23:00 UTC in EST, 22:00 UTC in EDT) produce IDENTICAL parses for
+  every file whose HHMM start is outside the 22:00-23:59 UTC window OR
+  whose HHMM is wraparound (start >= end).
+
+  F1's samples were 5 files per instrument drawn broadly across the
+  year. For every non-ES instrument, all overnight-covering files in
+  the dataset are single-daily wraparound files (e.g.
+  NQ_2025-02-03_mbo_2300-1430UTC) — under Y, start is pushed back to
+  Feb 2 23:00; under Z, start lands on Feb 2 23:00 (prior trade-date
+  calendar day). The two conventions are observationally indistinguishable
+  for such files, so F1 could never have disambiguated them. F1 did
+  not fail to verify — it verified a hypothesis that was unfalsifiable
+  against its sampling frame.
+
+  The earlier ES Jan 9 forensic finding (the one that prompted the F1
+  check) had already observed the disambiguating case: that finding
+  stated "ES_2025-01-14_mbo_2300-2315UTC has actual data on UTC Jan 13
+  23:00-23:15", which matches only Z. The contradiction between the
+  Jan 9 forensic and F1's universal-Y claim exposed the sampling flaw.
+
+Empirical verification (FV1/FV2/FV3):
+  Script: C:/MBO_data/v4_a1d_FV_convention_resolved.py
+  Disambiguating files are those with non-wraparound HHMM (sh:sm <
+  eh:em) AND start UTC hour in {22, 23}. Census of disambiguating files
+  in the dataset (C:/MBO_data/v4_a1d_count_disambig.py):
+      ES 4512 total,   66 disambiguating (1.46%, all January 15-min chunks)
+      NQ  519 total,    0 disambiguating
+      CL  519 total,    0 disambiguating
+      GC  519 total,    0 disambiguating
+      ZC  508 total,    0 disambiguating
+      ZS  508 total,    0 disambiguating
+      HE  251 total,    0 disambiguating
+      LE  251 total,    0 disambiguating
+  Only ES has disambiguating files. For NQ/CL/GC/ZC/ZS/HE/LE, Y ≡ Z
+  for every file in the dataset — the distinction has no operational
+  consequence for those instruments' current files.
+
+  FV1 (ES, 5 disambiguating samples read via databento.DBNStore):
+    ES_2025-01-02_mbo_2300-2315UTC.dbn.zst:
+      filename_date = 2025-01-02
+      actual_first  = 2025-01-01 23:00:00 UTC   (one day BEFORE filename)
+      predict X     = 2025-01-02 23:00  match=False
+      predict Y     = 2025-01-02 23:00  match=False
+      predict Z     = 2025-01-01 23:00  match=True
+    All 5 disambiguating ES samples match ONLY Z. ES VERDICT = Z.
+
+  FV2 (NQ/CL/GC/ZC/ZS/HE/LE): 0 disambiguating files; no empirical
+  verdict possible from current data. Since their existing files all
+  satisfy Y ≡ Z, no operational distinction exists.
+
+  Full table: MASTER_FINDINGS/v4/A1d_filename_conventions_RESOLVED.csv
+
+Corrected finding:
+  Filename convention = Z (CME trade-date label) across all 8
+  instruments. This matches the canonical Databento date-label
+  semantics for CME Globex continuous futures. For the 7 non-ES
+  instruments the correction is semantic only; for ES the correction
+  changes the parse of 66 January 15-min chunks at 2300-0000 UTC.
+
+Rule adopted:
+  A1 inventory script replaced with v4_a1_raw_window_check_FINAL_v3.py,
+  whose parse_file uses the Z convention: trade date D spans
+  [D-1 18:00 NY, D 17:00 NY) in UTC (via zoneinfo, so EST/EDT offsets
+  are handled automatically); the calendar UTC date for the filename's
+  start HHMM is chosen so that start_utc falls inside that window; the
+  end calendar date is start_cd + 1 if wraparound, else start_cd.
+
+Quantitative impact on A1 inventory:
+  Script: C:/MBO_data/v4_a1_v2_vs_v3_diff.py
+  Output: MASTER_FINDINGS/v4/A1_v2_vs_v3_diff.csv
+  Cell-level diff (46 cells): exactly 2 cells changed.
+      ES Asia overnight:  v2 246/250 PARTIAL (98.4%) -> v3 250/250 COVERED
+      ES Full session:    v2 246/250 PARTIAL (98.4%) -> v3 250/250 COVERED
+  44 cells unchanged. Safeguard passed: every non-ES cell AND every
+  non-ES per-day bit are byte-identical between v2 (Y parser) and v3
+  (Z parser). Per-day bit changes for ES: 8 (4 days x 2 buckets;
+  same 4 dates flip in both Asia-overnight and Full-session):
+      2025-01-02 (Thu) — first trading day of year (Jan 1 holiday)
+      2025-01-06 (Mon) — Jan 5 Sunday (no file)
+      2025-01-13 (Mon) — Jan 12 Sunday (no file)
+      2025-01-27 (Mon) — Jan 26 Sunday (no file)
+  All four are post-weekend/post-holiday trading days where no prior-
+  day Y-misparsed chunks existed to coincidentally fill the
+  18:00-19:00 NY (= 23:00-00:00 UTC) slot. All four flip NO -> YES:
+  under Z their own 2300-0000 UTC chunks are correctly dated on the
+  trade date whose Asia-overnight bucket they belong to.
+
+  Under Y, mis-parsed chunks from trade-date D landed in trade-date
+  D+1's Asia-overnight time slot — filling the slot with wrong-content
+  data and making coverage look ~complete via accidental overlap. Under
+  Z the chunks land on their correct trade date; coverage becomes
+  content-correct in addition to time-complete.
+
+Relationship to earlier findings:
+  The Jan 9 forensic finding (Deviation Entry 1 source evidence) was
+  already reasoning under Z semantics when it observed "actual data on
+  UTC Jan 13 for filename date Jan 14". Deviation Entry 1 is therefore
+  UNAFFECTED by this correction; the half-session exclusion rule and
+  the 10 Jan-9 INVALID cells it produced all remain as documented.
+
+  Deviation Entry 2 (ZC/ZS bucket amendment) is also UNAFFECTED:
+  ZC and ZS have zero disambiguating files, so the Y and Z parsers
+  produce identical intervals for every ZC/ZS file. The 0% -> 100%
+  ZC/ZS coverage improvement in v2 was entirely due to the bucket
+  definition change, not the parser.
+
+Impact on central null hypothesis (Section 1 of preregistration):
+  Negligible and strictly favorable. The correction reduces noise in
+  ES Asia-overnight and ES Full-session samples (no more weekend-
+  boundary slots filled by wrong-trade-date content), and upgrades
+  both cells from PARTIAL 246/250 to COVERED 250/250. It does not add
+  or remove test observations, does not change the 1,104 comparison
+  count, and does not change Bonferroni alpha (0.0000453).
+
+Impact on cross-design agreement rule (Section 8):
+  None. Designs A, B, and C all consume the parser-corrected raw file
+  intervals; the correction applies uniformly across designs.
+
+Impact on multiple testing correction (Section 6):
+  None. 1,104 comparisons unchanged; alpha unchanged.
+
+Pre-registration sections affected:
+  Section 2: Calendar period — sample-size wording amended from
+             "effective sample size 246-250" to "effective sample
+             size 247-250" (the PARTIAL ES cells at 246 no longer
+             exist; the lowest 247 comes from half-session exclusions
+             on Afternoon-close / ZC-ZS Afternoon).
+  Section 3: Bucket definitions — unchanged. Parser correction operates
+             at the file-interval layer, below the bucket layer.
+  Section 6: Multiple testing correction — unchanged.
+  Section 8: Cross-design agreement rule — unchanged.
+
+Lesson learned (explicit):
+  Future filename convention verification must use samples designed to
+  DISAMBIGUATE competing hypotheses, not samples chosen for breadth.
+  A sampling plan that cannot in principle distinguish between H1 and
+  H2 provides no evidence for either, regardless of sample size. The
+  disambiguation criterion must be computed BEFORE sampling — in this
+  case: non-wraparound HHMM with start hour in {22, 23} UTC. If the
+  dataset contains no disambiguating files, that fact itself must be
+  recorded as "convention is not empirically verifiable against this
+  dataset; relying on convention-equivalence (Y ≡ Z here) for all
+  files actually present."
+
+Diagnostic trail:
+  MASTER_FINDINGS/v4/A1d_filename_conventions_RESOLVED.csv
+      (FV1 empirical verdict: ES = Z; others no-disambig)
+  MASTER_FINDINGS/v4/A1_raw_data_window_check_FINAL_v3.csv
+      (A1 inventory under Z parser: 46 COVERED / 0 PARTIAL / 0 MISSING)
+  MASTER_FINDINGS/v4/A1_v2_vs_v3_diff.csv
+      (cell-level diff showing exactly the 2 ES cells changed)
+  MASTER_FINDINGS/v4/A1_per_day_covered_v3.csv
+      (per-day coverage bitmap used for the byte-identity safeguard)
+  Scripts:
+      C:/MBO_data/v4_a1d_FV_convention_resolved.py
+      C:/MBO_data/v4_a1d_count_disambig.py
+      C:/MBO_data/v4_a1_raw_window_check_FINAL_v3.py
+      C:/MBO_data/v4_a1_v2_vs_v3_diff.py
+
+Superseded artifacts:
+  A1_raw_data_window_check_FINAL_v2.csv — superseded by FINAL_v3.
+  A1d_filename_conventions_per_instrument.csv — retained for audit
+    trail; conclusions superseded by A1d_filename_conventions_RESOLVED.csv.
+  A1_FINAL_v2_summary.txt — superseded by A1_FINAL_v3_summary.txt.
+
+================================================================================
+END OF DEVIATION ENTRY 3
+================================================================================
