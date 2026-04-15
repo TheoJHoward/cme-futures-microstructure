@@ -4,7 +4,7 @@ CME Futures Microstructure Multi-Instrument Analysis
 ================================================================================
 
 Document created: 2026-04-14
-Git commit hash at creation: [HASH_TO_BE_INSERTED_POST_COMMIT]
+Git commit hash at creation: 9c372857d83611216b1fbdb42627a40201bf276a
 Author identifier: Anonymous for double-blind submission
 Project version: v4
 
