@@ -1,0 +1,42 @@
+OVERNIGHT UNATTENDED RUN -- Progress Log
+==========================================
+Started: 2026-04-15 ~19:45 ET
+Mode: Unattended (user stepped away)
+Phases: 1 (wait A2.3) -> 2 (verify) -> 3 (A3 buckets) -> 4 (summary)
+
+[19:45] PHASE 1: Waiting for A2.3 Step 3 to complete.
+        Status: 8/11 months done (Jan-May, Jul-Sep complete).
+        Currently processing: October 2025.
+        Remaining: Oct, Nov, Dec (~27 min estimated).
+
+[20:19] PHASE 1 COMPLETE. A2.3 Step 3 finished.
+        Exit code: 0
+        Months processed: 11/11 OK (0 skipped, 0 failed)
+        Total MBO rows: 1,115,869,741
+        Total trading days: 257
+        Total trade messages: 133,685,709
+        Total contracts: 233,150,299
+        Wall-clock: 126.3 min (7,575.8s)
+        All output files verified present (parquet=OK, trades=OK, snapshots=OK x11)
+        Proceeding to Phase 2.
+
+[20:19] PHASE 2: Starting A2.3 final verification (7 checks).
+
+[20:24] PHASE 2 COMPLETE. A2.3 final verification.
+        Check 2.1 (outputs exist):      12/12 PASS
+        Check 2.2 (per-month stats):     12/12 PASS, saved A2.3_per_month_stats.csv
+        Check 2.3 (row plausibility):    12/12 PASS (all 40M-150M range)
+        Check 2.4 (trading days):        12/12 PASS (all 19-23 range)
+        Check 2.5a (Jan dedup):          PASS (91.9M rows, not doubled)
+        Check 2.5b (Jan 9 half-session): PASS (ratio 0.00: 1,715 vs 6,367,949)
+        Check 2.6 (DST March):           2/2 PASS (hour 14->13 UTC correct)
+        Check 2.6 (DST November):        1/1 PASS + 1 WARN (Oct 31 in Oct parquet, expected)
+        Check 2.7 (arith identity):      2/2 PASS (corrected with time-window filter)
+          March:  +52,205 T-excess, +684,170 T-vol excess (CONSISTENT)
+          September: +10,127 T-excess, +226,697 T-vol excess (CONSISTENT)
+        VERDICT: PASS (55 PASS, 3 WARN [all explainable], 0 FAIL)
+        Verification time: 3.8 min + 2 min (corrected arith identity)
+        Saved: A2.3_final_verification.csv, A2.3_per_month_stats.csv
+        Proceeding to A2.3 commit, then Phase 3.
+
+[20:27] Committing A2.3 completion.

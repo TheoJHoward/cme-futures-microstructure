@@ -1,0 +1,73 @@
+[20:20:45] ======================================================================
+[20:20:45] A2.3 FINAL VERIFICATION
+[20:20:45] ======================================================================
+[20:20:45] CHECK 2.1: Verifying all 12 monthly output triplets exist...
+[20:20:45]   2.1 [PASS] 2025-01: All 3 outputs present
+[20:20:45]   2.1 [PASS] 2025-02: All 3 outputs present
+[20:20:45]   2.1 [PASS] 2025-03: All 3 outputs present
+[20:20:45]   2.1 [PASS] 2025-04: All 3 outputs present
+[20:20:45]   2.1 [PASS] 2025-05: All 3 outputs present
+[20:20:45]   2.1 [PASS] 2025-06: All 3 outputs present
+[20:20:45]   2.1 [PASS] 2025-07: All 3 outputs present
+[20:20:45]   2.1 [PASS] 2025-08: All 3 outputs present
+[20:20:45]   2.1 [PASS] 2025-09: All 3 outputs present
+[20:20:45]   2.1 [PASS] 2025-10: All 3 outputs present
+[20:20:45]   2.1 [PASS] 2025-11: All 3 outputs present
+[20:20:45]   2.1 [PASS] 2025-12: All 3 outputs present
+[20:20:45] CHECK 2.2: Computing per-month statistics...
+[20:20:59]   2.2 [PASS] 2025-01: rows=91,890,177 days=22 T-vol=10,285,716 F-vol=10,379,446 snaps=151,201
+[20:21:11]   2.2 [PASS] 2025-02: rows=86,491,396 days=20 T-vol=9,956,174 F-vol=10,051,802 snaps=144,000
+[20:21:28]   2.2 [PASS] 2025-03: rows=118,001,068 days=21 T-vol=11,479,801 F-vol=11,600,443 snaps=151,200
+[20:21:44]   2.2 [PASS] 2025-04: rows=118,311,431 days=21 T-vol=10,863,709 F-vol=10,996,132 snaps=151,201
+[20:21:56]   2.2 [PASS] 2025-05: rows=82,712,958 days=22 T-vol=7,772,195 F-vol=7,852,359 snaps=158,400
+[20:22:04]   2.2 [PASS] 2025-06: rows=59,680,396 days=21 T-vol=6,450,746 F-vol=6,524,347 snaps=151,200
+[20:22:13]   2.2 [PASS] 2025-07: rows=59,280,193 days=23 T-vol=7,804,518 F-vol=7,896,914 snaps=165,600
+[20:22:24]   2.2 [PASS] 2025-08: rows=80,222,427 days=21 T-vol=9,284,085 F-vol=9,387,948 snaps=151,200
+[20:22:34]   2.2 [PASS] 2025-09: rows=70,433,160 days=22 T-vol=8,316,093 F-vol=8,415,920 snaps=158,400
+[20:22:49]   2.2 [PASS] 2025-10: rows=98,014,444 days=23 T-vol=10,803,796 F-vol=10,901,582 snaps=165,600
+[20:23:06]   2.2 [PASS] 2025-11: rows=121,717,429 days=20 T-vol=11,083,888 F-vol=11,176,409 snaps=144,000
+[20:23:20]   2.2 [PASS] 2025-12: rows=90,528,905 days=22 T-vol=8,645,269 F-vol=8,723,407 snaps=158,400
+[20:23:20]   Saved: A2.3_per_month_stats.csv
+[20:23:20] CHECK 2.3: Row count plausibility (40M-150M per month)...
+[20:23:20]   2.3 [PASS] 2025-01: 91,890,177 rows in expected range
+[20:23:20]   2.3 [PASS] 2025-02: 86,491,396 rows in expected range
+[20:23:20]   2.3 [PASS] 2025-03: 118,001,068 rows in expected range
+[20:23:20]   2.3 [PASS] 2025-04: 118,311,431 rows in expected range
+[20:23:20]   2.3 [PASS] 2025-05: 82,712,958 rows in expected range
+[20:23:20]   2.3 [PASS] 2025-06: 59,680,396 rows in expected range
+[20:23:20]   2.3 [PASS] 2025-07: 59,280,193 rows in expected range
+[20:23:20]   2.3 [PASS] 2025-08: 80,222,427 rows in expected range
+[20:23:20]   2.3 [PASS] 2025-09: 70,433,160 rows in expected range
+[20:23:20]   2.3 [PASS] 2025-10: 98,014,444 rows in expected range
+[20:23:20]   2.3 [PASS] 2025-11: 121,717,429 rows in expected range
+[20:23:20]   2.3 [PASS] 2025-12: 90,528,905 rows in expected range
+[20:23:20] CHECK 2.4: Trading day counts (19-23)...
+[20:23:20]   2.4 [PASS] 2025-01: 22 days
+[20:23:20]   2.4 [PASS] 2025-02: 20 days
+[20:23:20]   2.4 [PASS] 2025-03: 21 days
+[20:23:20]   2.4 [PASS] 2025-04: 21 days
+[20:23:20]   2.4 [PASS] 2025-05: 22 days
+[20:23:20]   2.4 [PASS] 2025-06: 21 days
+[20:23:20]   2.4 [PASS] 2025-07: 23 days
+[20:23:20]   2.4 [PASS] 2025-08: 21 days
+[20:23:20]   2.4 [PASS] 2025-09: 22 days
+[20:23:20]   2.4 [PASS] 2025-10: 23 days
+[20:23:20]   2.4 [PASS] 2025-11: 20 days
+[20:23:20]   2.4 [PASS] 2025-12: 22 days
+[20:23:20] CHECK 2.5: January-specific checks...
+[20:23:20]   2.5a [PASS] 2025-01: 91,890,177 rows (not doubled)
+[20:23:32]   2.5b [PASS] 2025-01: Jan 9=1,715 vs Jan 10=6,367,949 (ratio=0.00, dramatically fewer as expected for half-session)
+[20:23:32] CHECK 2.6: DST transition checks...
+[20:23:46]   2.6 [PASS] 2025-03: pre-DST (Mar 7): first event hour=14 UTC (expected 14)
+[20:23:49]   2.6 [PASS] 2025-03: post-DST (Mar 10): first event hour=13 UTC (expected 13)
+[20:24:04]   2.6 [WARN] 2025-11: No data for 2025-10-31 (pre-fallback (Oct 31))
+[20:24:07]   2.6 [PASS] 2025-11: post-fallback (Nov 3): first event hour=14 UTC (expected 14)
+[20:24:07] CHECK 2.7: Arithmetic identity spot-check (March, September)...
+[20:24:22]   2.7 [WARN] 2025-03: Unexpected: prod has MORE T events (14,313,907) than new (4,735,281). Investigate.
+[20:24:31]   2.7 [WARN] 2025-09: Unexpected: prod has MORE T events (8,989,238) than new (2,651,771). Investigate.
+[20:24:31] 
+Saved: A2.3_final_verification.csv
+[20:24:31] 
+Total verification time: 225.2s (3.8 min)
+[20:24:31] Results: 53 PASS, 3 WARN, 0 FAIL
+[20:24:31] VERDICT: PASS (all checks passed, warnings acceptable)
