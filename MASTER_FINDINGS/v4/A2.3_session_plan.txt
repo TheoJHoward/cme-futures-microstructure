@@ -1,0 +1,247 @@
+A2.3 SESSION PLAN -- invocation, stop points, resumption
+=========================================================
+Date: 2026-04-15
+Status: DRAFT PROPOSAL -- awaiting user review and explicit authorization.
+        A2.3 has NOT started.
+
+Prepared after Safeguard 1 (Deviation Entry 4 committed), Safeguard 2
+(December sanity check PASS, identity 199,711 = 199,711), and the three
+pre-A2.3 fixes (flow_tagger TICK parameterization, mbo_loader
+pyarrow-backed streaming load, A2.3_processing_plan.txt verification).
+
+
+0. ASSUMPTIONS AND OPEN ITEMS
+==============================================================
+(a) SESSION CLOCK. Not observable to me. This proposal presents two
+    contingent branches:
+      - Branch HIGH (>= 2 hours left): start A2.3 this session,
+        complete 2-3 months, hand off at a clean month boundary.
+      - Branch LOW (< 90 min left):   defer A2.3 to next session;
+        spend this session on the driver edit (item 1 below) and
+        pre-flight checks so next session begins in execution mode.
+
+(b) MONTH ORDER. Recommended order is "June first, then
+    chronological", NOT strict chronological. Reason: es_june_test/
+    gives us an explicit output-preserving regression test for the
+    TICK-param and memory-streaming fixes. User has veto; strict
+    chronological is the fallback.
+
+
+1. PRE-A2.3 DRIVER EDIT (REQUIRED BEFORE ANY A2.3 RUN)
+==============================================================
+process_all_months.py currently:
+  - Hard-codes MONTHS = [Feb, Apr, Aug, Oct] 2025
+  - Points dbn_dir to raw_data_TO_MOVE\es\es_YYYY-MM_mbo_15m\Unzipped
+    (full-session files)
+  - Writes outputs to processed\es\* -- the same directory that
+    currently holds the OLD full-session v3-vintage parquets A2.3
+    is replacing.
+  - Has no CLI / no month-range filter / no skip-if-exists / no
+    resume logic.
+
+Required edits before any A2.3 invocation:
+
+  1a. Extend MONTHS to all 12 ES 2025 months (Jan through Dec).
+
+  1b. Repoint dbn_dir for each month to the morning-chunk tree
+      per Deviation 4:
+        raw_data\es\morning_0930_1130_NY_15min
+          \es_YYYY-MM_mbo_15m\Unzipped
+
+      (This is the canonical source per Deviation Entry 4 and
+      the path used by the December sanity script.)
+
+  1c. Repoint outputs to a new sub-directory for reversibility:
+        processed\es\v4_morning_chunk\
+          es_mbo_YYYY-MM.parquet
+          es_trades_tagged_YYYY-MM.parquet
+          book_snapshots_YYYY-MM\snapshots_*.parquet
+          book_snapshots_YYYY-MM\all_snapshots_YYYY-MM.parquet
+
+      Rationale: the existing processed\es\*.parquet files are the
+      v3-LOCKED full-session parquets used by the published papers.
+      Do NOT clobber them until A2.3 is complete and verified.
+      Rename / promote to processed\es\ as the final A2.3 step.
+
+  1d. Add a minimal CLI via argparse:
+        --months 2025-06,2025-01,2025-02,...
+      matching substrings against each entry's 'label'. If omitted,
+      process all entries in MONTHS (current behavior).
+
+  1e. Add a skip-if-exists guard in process_month:
+      if all three outputs exist (master parquet, trades parquet,
+      all_snapshots_LABEL.parquet), print 'SKIP: already processed'
+      and return a minimal summary. Force via --force flag.
+
+  1f. Guard parquet writes against partial-file-on-kill:
+      write to *.tmp.parquet then os.rename to the final name
+      (atomic on Windows NTFS when both paths are on same volume).
+
+Items 1a-1c are MUST. Items 1d-1f are HIGHLY RECOMMENDED for clean
+interruption / resumption semantics; without them, each resumption
+requires manual MONTHS editing and manual partial-file cleanup.
+
+
+2. WALL-CLOCK ESTIMATES (morning-chunk with fixes)
+==============================================================
+Per-month total:    20-35 min
+12-month total:     4-7 hours nominal, budget 8 hours for safety
+
+Breakdown per month:
+  Load .dbn (pyarrow concat)       1-2 min
+  Validate                         20-40 s
+  Save master parquet              15-30 s
+  Tag aggressors                   15-30 s
+  Reconstruct (20d x 2h cold-start) 15-30 min
+                                   ---------
+  Total                            ~20-35 min
+
+Peak RAM per month:                ~7-10 GB (down from ~43 GB
+                                   full-session) -- no OOM risk.
+
+
+3. INVOCATION ORDER (proposed)
+==============================================================
+Default recommendation:
+  1. 2025-06   (regression cross-check against es_june_test/)
+  2. 2025-01
+  3. 2025-02
+  4. 2025-03
+  5. 2025-04
+  6. 2025-05
+  7. 2025-07   (June skipped, done as month 1)
+  8. 2025-08
+  9. 2025-09
+  10. 2025-10
+  11. 2025-11
+  12. 2025-12
+
+Alternative (strict chronological):
+  2025-01, 2025-02, 2025-03, 2025-04, 2025-05, 2025-06, 2025-07,
+  2025-08, 2025-09, 2025-10, 2025-11, 2025-12
+
+If user selects strict chronological, the es_june_test/ regression
+cross-check happens naturally at month 6 instead of month 1.
+
+
+4. BRANCH HIGH: SESSION HAS >= 2 HOURS REMAINING
+==============================================================
+Scope this session: complete driver edit (item 1) + 2-3 months.
+
+Order of operations:
+  Step 1: Edit process_all_months.py per items 1a-1f.
+          Estimated time: 30-45 min including sanity-run the new
+          CLI help output.
+  Step 2: Run June 2025 (regression cross-check):
+            python scripts\pipeline\process_all_months.py ^
+              --months 2025-06
+          Estimated time: 25-35 min.
+  Step 3: Diff the new June output against es_june_test/:
+          - row count match
+          - ts_event range match
+          - action mix match (A, C, M, T, F counts)
+          - trade volume match exact
+          - daily-bucketed T volume match exact
+          Estimated time: 5-10 min.
+          Pass criterion: exact match on T-vol and action counts.
+          If mismatch: HALT A2.3; do not proceed to further months.
+  Step 4: Run January 2025:
+            python scripts\pipeline\process_all_months.py ^
+              --months 2025-01
+          Estimated time: 25-35 min.
+  Step 5 (if time): Run February 2025:
+            python scripts\pipeline\process_all_months.py ^
+              --months 2025-02
+          Estimated time: 25-35 min.
+  Step 6: Stop at clean month boundary. Report.
+
+Stop point: after the last completed month's all_snapshots_LABEL.
+parquet exists. Do NOT start the next month if wall-clock budget
+would not cover its completion with safety margin.
+
+Resumption command (next session):
+  python scripts\pipeline\process_all_months.py ^
+    --months 2025-02,2025-03,2025-04,2025-05,2025-07,2025-08, ^
+             2025-09,2025-10,2025-11,2025-12
+
+  (Adjust the list to exclude whichever months this session
+  actually completed. The --months flag respects the skip-if-exists
+  guard, so even if a completed month is included it will print
+  SKIP and move on in ~1 second.)
+
+
+5. BRANCH LOW: SESSION HAS < 90 MIN REMAINING
+==============================================================
+Defer A2.3 execution entirely. Scope this session:
+
+  Step 1: Edit process_all_months.py per items 1a-1f.
+          Estimated time: 30-45 min.
+  Step 2: Dry-run the CLI to confirm the MONTHS list parses and
+          the skip-if-exists / --force / output-path logic works:
+            python scripts\pipeline\process_all_months.py --help
+            python scripts\pipeline\process_all_months.py ^
+              --months 2025-06 --dry-run
+          Estimated time: 5-10 min.
+  Step 3: Verify each morning-chunk dbn_dir exists and has the
+          expected .dbn file count (168 +/- 5 per month,
+          20 trading days x ~8-9 files per day).
+          Estimated time: 5 min.
+  Step 4: Write a short pre-flight checklist to
+          MASTER_FINDINGS\v4\A2.3_preflight_checklist.txt so next
+          session begins in execution mode.
+          Estimated time: 5 min.
+
+Resumption command (next session, full run):
+  python scripts\pipeline\process_all_months.py ^
+    --months 2025-06,2025-01,2025-02,2025-03,2025-04,2025-05, ^
+             2025-07,2025-08,2025-09,2025-10,2025-11,2025-12
+
+
+6. INTERRUPTION CLEANUP (regardless of branch)
+==============================================================
+If any month run is killed mid-execution, before re-running that
+month:
+
+  rmdir /s processed\es\v4_morning_chunk\book_snapshots_YYYY-MM
+  del         processed\es\v4_morning_chunk\es_mbo_YYYY-MM.parquet
+  del         processed\es\v4_morning_chunk\es_trades_tagged_YYYY-MM.parquet
+
+The skip-if-exists guard treats a month as "done" only if all three
+outputs exist (trades, master parquet, all_snapshots), so cleaning
+all three is both necessary and sufficient.
+
+DO NOT delete or touch:
+  - processed\es_june_test\       (G4b reference dataset)
+  - processed\es\*.parquet        (v3-LOCKED full-session parquets
+                                   -- kept until A2.3 complete)
+
+
+7. POST-A2.3 PROMOTION (after all 12 months complete and verified)
+==============================================================
+Only after the A2.3 run is complete AND the 12-month cross-check
+against deviation-4-expected volume shifts has been done:
+
+  1. Archive processed\es\*.parquet -> processed\es\v3_locked\
+     (keeps the paper-vintage files intact for reference).
+  2. Move processed\es\v4_morning_chunk\* -> processed\es\
+     (promotes the new A2.3-vintage parquets to canonical).
+  3. Update MASTER_FINDINGS\v4\ with A2.3 completion certificate.
+
+This promotion step is NOT part of this session plan. It happens
+after A2.3 is fully done and all cross-checks pass.
+
+
+8. EXPLICIT AUTHORIZATION CHECKLIST
+==============================================================
+User must explicitly confirm BEFORE A2.3 starts:
+
+  [ ] Reported: time remaining in current compute window.
+  [ ] Confirmed: Branch HIGH or Branch LOW.
+  [ ] Confirmed: month order (June-first vs strict chronological).
+  [ ] Authorized: driver edit per items 1a-1f (or subset).
+  [ ] Authorized: output path processed\es\v4_morning_chunk\
+      (NOT clobbering v3-LOCKED at processed\es\).
+  [ ] Authorized: start A2.3.
+
+No A2.3 invocation until all six checkboxes are ticked in an
+explicit user message.

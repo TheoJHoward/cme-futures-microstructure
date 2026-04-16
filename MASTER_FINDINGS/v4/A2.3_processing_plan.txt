@@ -1,0 +1,160 @@
+A2.3 PROCESSING PLAN — SCOPE, MEMORY MODEL, DRIVER
+====================================================
+Date: 2026-04-15
+Purpose: Confirm the processing model for full-Globex × 8-instrument
+         A2.3 roll-out BEFORE A2.2 starts, so the OOM scenario is
+         eliminated in writing.
+
+
+(a) SINGLE-CALL vs MONTH-BY-MONTH
+====================================================
+Decision: MONTH-BY-MONTH, via the existing process_all_months.py
+pattern (scripts/pipeline/process_all_months.py).
+
+A single-call load_dbn_files over 12 months of ES would concatenate
+~72 GB of DataFrame rows in RAM (sum of monthly parquet sizes, see
+table below) and OOM on any sub-128 GB workstation. Extending to 8
+instruments in one call is never considered — that is a ~500-600 GB
+footprint.
+
+The canonical driver is process_all_months.py, which iterates a
+MONTHS list of per-month configs. For each month:
+  phase_inventory   — .dbn/.dbn.zst census
+  phase_load_validate  — load_dbn_files(directory=month['dbn_dir'])
+  phase_save_parquet   — master DataFrame -> parquet
+  phase_tag_aggressors — flow_tagger.tag_aggressor(master)
+  phase_reconstruct    — per-day reconstruct_day into per-day
+                         parquets + concat into
+                         all_snapshots_LABEL.parquet
+  del master; gc.collect()   # before next month
+
+Month boundaries are the natural checkpoint: state is flushed to disk
+and heap released before the next month begins.
+
+
+(b) COLD-START BEHAVIOUR
+====================================================
+Per-day cold-start. This matches the v3-LOCKED behaviour of the
+existing monthly parquets.
+
+book_engine.reconstruct_day is invoked per trading day, each call
+instantiating a fresh `OrderBook()` with no carry-over from the
+previous day. book_engine.py:337 has `book = OrderBook()` inside
+reconstruct_day; there is no cross-day state.
+
+Consequence: the first ~60 s of each day carries a small
+unknown_order_events tail while cancels/modifies reference orders
+that were placed before the session-window start. This behaviour is
+IDENTICAL to how the existing June 2025 ES parquet was produced,
+which is precisely the target behaviour for A2.2 reproduction.
+
+No intra-month cross-day book state. No month-boundary warm-up.
+
+
+(c) PEAK RAM PER MONTH
+====================================================
+Parquet → in-memory DataFrame expansion for this schema is ~5x
+(object columns for action/side/symbol, plus pandas' default int64
+widening of uint32/uint8 fields). tag_aggressor additionally creates
+a T-only trade copy.
+
+Monthly ES 2025 parquet sizes (on disk):
+
+  Month   Size      Peak RAM estimate
+  -----   -------   -----------------
+  Jan     5.64 GB      ~28 GB
+  Feb     5.15 GB      ~26 GB
+  Mar     7.92 GB      ~40 GB
+  Apr     8.67 GB      ~43 GB   <-- largest
+  May     5.60 GB      ~28 GB
+  Jun     5.03 GB      ~25 GB
+  Jul     4.27 GB      ~21 GB
+  Aug     5.12 GB      ~26 GB
+  Sep     5.15 GB      ~26 GB
+  Oct     7.46 GB      ~37 GB
+  Nov     7.78 GB      ~39 GB
+  Dec     6.44 GB      ~32 GB
+
+Peak: April 2025 ~43 GB in-memory at the master + tag_aggressor
+copy point. Well below a 64 GB workstation ceiling with headroom;
+comfortably safe on 128 GB.
+
+Note: the user's prior rough-estimate (June ~23 GB disk -> 100-200 GB
+peak RAM) was based on a 23 GB disk figure. The actual June ES
+parquet is 5.03 GB on disk. The 23 GB number came from the raw
+Unzipped/ .dbn directory, which includes per-file headers,
+uncompressed text symbology, and other overhead that parquet
+eliminates. The correct disk figure for sizing peak RAM is the
+monthly parquet itself, yielding the ~25-43 GB per-month peaks above.
+
+For multi-instrument A2.3, the peak is per-instrument-per-month —
+instruments are processed sequentially (see driver below), never
+concatenated. CL/GC/etc. parquets are smaller than ES on average;
+ES drives the ceiling.
+
+
+RECOMMENDED DRIVER FOR A2.3
+====================================================
+No new driver script required. process_all_months.py already:
+  - iterates month-by-month with gc.collect between months,
+  - uses per-day cold-start reconstruct_day,
+  - writes per-month parquets + per-month snapshot parquets
+    matching the existing v3_LOCKED parquet layout.
+
+For A2.3 roll-out to all 8 instruments across 12 months:
+  1. Parameterise process_all_months.py to take an instrument
+     argument (ES, NQ, CL, GC, ZC, ZS, HE, LE), with per-instrument
+     dbn_dir / parquet_out / snap_dir paths from a central config.
+  2. Pass the instrument's tick via the TICK_SIZES registry (fixes
+     flow_tagger BLOCKER 1+2 from A2.1; this is the only code-level
+     change required).
+  3. Run the driver once per instrument, sequentially. Total runtime
+     estimate: ES ~12 hours (measured prior), other instruments
+     smaller — ~50-70 hours end-to-end for all 8 on a single node.
+
+Parallelisation across instruments is possible on a sufficiently
+large machine (each instrument needs its own ~45 GB peak slice), but
+is NOT recommended for A2.3 because determinism and debuggability
+matter more than wall-clock at this stage.
+
+
+A2.3 PRE-REQUISITES (from A2.1_audit_summary.txt)
+====================================================
+Required before A2.3 starts:
+  [x] Parameterise TICK in flow_tagger.py (BLOCKER 1+2). Done post
+      A2.2/Deviation-4 this session: TICK_SIZES registry added for
+      all 8 instruments (ES/NQ/ZC/ZS=0.25, CL=0.01, GC=0.10,
+      HE/LE=0.025); compute_delta_profile now accepts
+      instrument=... or tick=... with DeprecationWarning fallback to
+      module-level TICK=0.25 for backward compatibility. Module TICK
+      retained only for the __main__ demo block.
+  [x] Extend mbo_loader.py rglob to match *.dbn AND *.dbn.zst. Done
+      in pre-fix 1 (this session); verified against June Unzipped/
+      (168 files, unchanged) and parent es_2025-06_mbo_15m/ (336
+      files = union of Unzipped/ and Zipped/).
+  [x] Memory-streaming improvement in mbo_loader.load_dbn_files.
+      Done post A2.2/Deviation-4 this session: pyarrow-backed
+      concat (pa.concat_tables + to_pandas(self_destruct=True,
+      split_blocks=True)) replaces the list+pd.concat path that
+      doubled peak RAM at the concat step. Pandas fallback retained
+      (incremental chunked concat in buffers of 40 files) if
+      pyarrow unavailable. Expected effect: peak RAM at the
+      master-assembly step drops closer to ~1x the final
+      DataFrame size. Sorting, return schema, and all downstream
+      consumers unchanged.
+
+Recommended (non-blocking):
+  [ ] get_session_summary T+F double-count fix.
+  [ ] filter_eth explicit 18:00-09:30 window fix.
+  [ ] NY-trade-date grouping in get_session_summary.
+  [ ] book_engine 'other side/action' fallback counters.
+
+
+SIGN-OFF
+====================================================
+Existing process_all_months.py pattern is sufficient for A2.3. Peak
+RAM worst-case is ~43 GB (April 2025 ES). No OOM risk on any
+workstation with >= 64 GB RAM. No additional driver script required
+beyond parameterising the existing one for instrument selection.
+
+Document written before A2.2 starts, per pre-fix 2 mandate.
