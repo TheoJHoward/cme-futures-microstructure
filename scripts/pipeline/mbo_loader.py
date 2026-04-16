@@ -133,8 +133,10 @@ def load_dbn_files(directory: Optional[str] = None) -> pd.DataFrame:
                 print(f"  [{i+1}/{len(files)}] loaded")
 
         # Promote in case dtypes differ slightly across files (shouldn't,
-        # but cheap insurance).
-        combined = pa.concat_tables(tables, promote=True)
+        # but cheap insurance). pyarrow >= 14 deprecated `promote=True`
+        # in favor of `promote_options='default'`; the new spelling is
+        # what becomes a hard requirement in a future major version.
+        combined = pa.concat_tables(tables, promote_options="default")
         tables.clear()
         del tables
         gc.collect()
