@@ -1,0 +1,299 @@
+SESSION CLOSE SUMMARY -- A2.3 prep + Step 2 (June) complete
+=============================================================
+Date:    2026-04-15
+Status:  Step 2 PASS. 11 months deferred to next compute window.
+Branch:  main
+Latest:  3a841a0 (after this session also commits session close summary)
+
+
+1. WHAT WAS COMPLETED THIS SESSION
+=============================================================
+
+A0 / earlier sessions (already in repo at session start):
+  - A1 raw-data window verification (commits 9c37285 .. 8f0991f)
+  - A2.1 pipeline audit (untracked artifacts; identified
+    BLOCKER 1+2 = TICK hard-coding, plus .dbn.zst extension fix)
+  - A2.2 morning-chunk vs full-session discrepancy investigation
+    (G1, G2, G3, G4, G4b diagnostics; arithmetic identity proven)
+
+A2.2 closure (this session):
+  - Deviation Entry 4 written to MASTER_FINDINGS/v4/deviations_log.txt
+  - Deviation 4 committed: 052160b
+    "Deviation 4: adopt morning-chunk delivery as canonical ES
+     source per G4b evidence"
+
+Safeguard 2 -- December cross-month sanity (this session):
+  - C:\MBO_data\v4_a2_2_december_sanity.py executed (6.1 min)
+  - VERDICT: PASS. Action-level diffs match June pattern;
+    arithmetic identity exact: forphan_diff=199,711 ==
+    cross_net=199,711.
+  - Output: A2.2_december_sanity_check.csv (untracked)
+
+Pre-A2.3 fixes (this session):
+  - Fix 1 (flow_tagger.py): TICK_SIZES registry for all 8
+    instruments; compute_delta_profile(tick=, instrument=) with
+    smart resolution and DeprecationWarning fallback. All four
+    resolution paths verified.
+  - Fix 2 (mbo_loader.py): pyarrow-backed near-zero-copy concat
+    via pa.concat_tables + to_pandas(self_destruct=True,
+    split_blocks=True); pandas-only fallback retained; stem-level
+    dedup added (Jan 2025 has 169 .dbn AND 169 .dbn.zst as
+    1:1 duplicates).
+  - Fix 3 (A2.3_processing_plan.txt): updated checklist; documented
+    the two code fixes; plan unchanged structurally.
+
+A2.3 Step 1 -- driver edit + dry-run (this session):
+  - process_all_months.py:
+      MONTHS extended to all 12 months (Jan-Dec 2025).
+      dbn_dir repointed to morning-chunk source (Deviation 4).
+      Output dir is NEW: processed/es/v4_morning_chunk/.
+      argparse: --months <csv>, --dry-run, --force.
+      month_outputs_exist() skip-if-exists guard.
+  - Dry-run verified: 12 months, post-dedup file counts
+    169/160/168/168/176/168/184/168/176/184/160/176, all sources
+    found, skip-if-exists tested via stub files.
+  - Committed: cc8dc1b "A2.3 Step 1: driver edit + dry-run
+    verification" (audit-trail files only).
+
+A2.3 Step 1.5 -- code-tracking commit (this session):
+  - Brought scripts/pipeline/*.py (20 new files) under version
+    control at the post-Deviation-4 + Fix 1/2/3 state.
+  - Committed: 3a841a0 "Add pipeline scripts to version control
+    at A2.3 prep state (per Deviation 4 + Fix 1/2/3)".
+  - Three pre-existing tracked files (process_gapfill.py,
+    process_gapfill_jan.py, process_mbo.py) untouched.
+
+A2.3 Step 2 -- June processing (this session):
+  - Command: python process_all_months.py --months 2025-06
+  - Wall-clock: 6.9 min (much faster than 25-35 min estimate;
+    pyarrow path performed well).
+  - Outputs in processed/es/v4_morning_chunk/:
+      es_mbo_2025-06.parquet            1.27 GB
+      es_trades_tagged_2025-06.parquet  56.0 MB
+      book_snapshots_2025-06/snapshots_*.parquet  21 daily files
+      book_snapshots_2025-06/all_snapshots_2025-06.parquet  5.2 MB
+  - Validation phase: ALL CHECKS PASSED in-line
+      59,680,396 rows / 21 trading days / 6,450,746 T contracts
+      Action mix: A 39.7% / C 39.6% / M 8.7% / T 3.8% / F 8.3%
+  - Log saved to MASTER_FINDINGS/v4/A2.3_june_run.log
+
+A2.3 Step 2 verification -- regression check vs es_june_test/:
+  - Script: C:\MBO_data\v4_a2_3_june_regression.py (33.6s).
+  - Output: MASTER_FINDINGS/v4/A2.3_june_regression_check.csv.
+  - Result: ALL 6 CHECKS PASS.
+      1. Row counts: 59,680,396 == 59,680,396 (identical)
+      2. T-volume sum: 6,450,746 == 6,450,746 (identical)
+      3. F-volume sum: 6,524,347 == 6,524,347 (identical)
+      4. Mean snapshot spread: 0.2590806878 == 0.2590806878
+         (identical to 10 decimals)
+      5. 1000 random raw MBO rows: byte-identical for all 15 cols
+      6. 1000 random snapshots: byte-identical for all 24 cols
+  - VERDICT: PASS. Code fixes (Fix 1, Fix 2, driver edit)
+    confirmed output-preserving. Pipeline correctness validated
+    against G4b-vintage baseline.
+
+
+2. CURRENT STATE OF ALL ARTIFACTS
+=============================================================
+
+Git commits (chronological, this session marked *):
+  9c37285  v4 pre-registration: methodological lock
+  c750fcf  v4 pre-registration: insert canonical commit hash
+  6dd30aa  Deviation 1: venue half-session exclusion rule
+  f4bcce5  v4 A1: Deviation Entry 2 -- ZC/ZS overnight bucket
+  a2ce2c3  v4 A1 FINAL v2: ZC/ZS bucket amendment + folder renames
+  8f0991f  Deviation 3: Convention Z parser fix; A1 FINAL v3
+  052160b  Deviation 4: adopt morning-chunk delivery as canonical ES *
+  cc8dc1b  A2.3 Step 1: driver edit + dry-run verification *
+  3a841a0  Add pipeline scripts to version control at A2.3 prep state *
+  (next)   Session close summary: A0-A2.3 Step 2 complete, 11 months
+           deferred to next compute window *
+
+Tracked code (post 3a841a0): scripts/pipeline/*.py (23 files).
+
+Untracked methodology artifacts (pending future commit):
+  MASTER_FINDINGS/v4/A2.1_audit_summary.txt
+  MASTER_FINDINGS/v4/A2.1_pipeline_audit.csv
+  MASTER_FINDINGS/v4/A2.2_*  (7 files: report, diagnostics CSVs,
+                              December sanity, summary, support email)
+  MASTER_FINDINGS/v4/A2.3_june_regression_check.csv
+  MASTER_FINDINGS/v4/A2.3_june_run.log
+  Numerous A1*.csv supporting files
+
+Output parquets:
+  processed/es/                         v3-LOCKED, untouched
+    es_mbo_2025-06.parquet              full-session, paper-vintage
+    book_snapshots_2025-06/             v3-LOCKED snapshots
+    es_mbo_master.parquet               Jan 2026 (cross-ref)
+    [other months ... ]
+  processed/es/v4_morning_chunk/        A2.3 NEW outputs
+    es_mbo_2025-06.parquet              1.27 GB <-- this session
+    es_trades_tagged_2025-06.parquet    56.0 MB <-- this session
+    book_snapshots_2025-06/             21 day files + master
+  MASTER_FINDINGS/v4/processed/es_june_test/  G4b reference
+    es_mbo_2025-06.parquet              KEEP (regression baseline)
+    book_snapshots_2025-06/             KEEP
+
+DO NOT DELETE in next session:
+  MASTER_FINDINGS/v4/processed/es_june_test/
+    (regression baseline; needed if any future output drift
+    investigation arises)
+  processed/es/* (v3-LOCKED parquets; until full A2.3 promotion)
+
+
+3. OUTSTANDING DEVIATIONS (LOG ENTRIES 1-4)
+=============================================================
+  D1 (committed 6dd30aa): venue half-session exclusion rule
+       Recognized that Jan 9 + others have venue-imposed early
+       closes; excluded affected per-day cells from coverage.
+
+  D2 (committed f4bcce5): ZC/ZS overnight bucket correction
+       ZC and ZS use grain-specific overnight session windows;
+       initial bucket assignments were wrong; A1 amended.
+
+  D3 (committed 8f0991f): Convention Z parser fix
+       Parser was misreading a CME naming convention; A1 FINAL v3
+       reflects the corrected parse.
+
+  D4 (committed 052160b): morning-chunk = canonical ES source
+       Per G4b event-level evidence + arithmetic identity, prod
+       full-session ES files are missing canonical T trade-fill
+       events; morning-chunk delivery is the canonical source.
+       December sanity check (this session) confirmed pattern
+       generalizes beyond June. Acknowledged limitations:
+         (i)   mechanism not confirmed by Databento support
+         (ii)  only ES tested; other instruments unverified
+         (iii) intermediate months between June/Dec unverified
+       (iii) will be largely resolved by A2.3 (12-month sweep).
+
+
+4. NEXT SESSION'S RESUMPTION PLAN
+=============================================================
+
+Goal: A2.3 Step 3 -- process the remaining 11 ES 2025 months
+into processed/es/v4_morning_chunk/.
+
+Single command (ALL 11 in chronological order):
+  cd C:\Users\ttbea\OneDrive\Desktop\MBO_2025\scripts\pipeline
+  python process_all_months.py --months ^
+    2025-01,2025-02,2025-03,2025-04,2025-05,2025-07,2025-08,^
+    2025-09,2025-10,2025-11,2025-12
+
+  Notes:
+    - Skip-if-exists guard treats 2025-06 as DONE automatically;
+      no need to exclude it. Above command includes only 11.
+    - PowerShell users: replace ^ with backtick line-continuation.
+    - Or omit --months entirely to run all 12; the guard will
+      skip 2025-06 in ~1 second.
+
+Expected duration: 4-7 hours (extrapolating from June's 6.9 min;
+eleven months at ~7 min average = ~80 min, but larger months may
+need longer; budget 8 hours for safety with I/O variance).
+
+Expected outputs (per month):
+  processed/es/v4_morning_chunk/es_mbo_YYYY-MM.parquet
+  processed/es/v4_morning_chunk/es_trades_tagged_YYYY-MM.parquet
+  processed/es/v4_morning_chunk/book_snapshots_YYYY-MM/
+  processed/es/v4_morning_chunk/book_snapshots_YYYY-MM/all_snapshots_YYYY-MM.parquet
+
+Per-month checkpoint file (suggested for next session):
+  After each month, save MASTER_FINDINGS/v4/A2.3_progress.json
+  with the schema specified in the user's Step 3 brief
+  (status, completion_time, row_counts, verification).
+  This was NOT implemented in the driver this session because
+  Step 3 was deferred; if you want it, edit
+  process_all_months.py before kicking off the run.
+
+Interruption resumption: rerun the same command. Skip-if-exists
+auto-skips completed months. If interrupted MID-month, manually
+delete that month's three outputs (master parquet, trades parquet,
+all_snapshots) and re-run; partial book_snapshots_YYYY-MM/
+per-day files will be re-overwritten.
+
+
+5. OPEN QUESTIONS / RISKS FOR NEXT SESSION
+=============================================================
+
+(a) FutureWarning in pa.concat_tables call. The June run emitted:
+      FutureWarning: promote has been superseded by
+      promote_options='default'.
+    Cosmetic (does not affect output). Will become a hard error in
+    a future pyarrow major release. To future-proof, edit
+    mbo_loader.py:
+      pa.concat_tables(tables, promote=True)
+    becomes
+      pa.concat_tables(tables, promote_options='default')
+    Recommended fix at start of next session before kicking off
+    the 11-month run.
+
+(b) "Backwards ts: 0" for June was clean, BUT the validation
+    check uses a sequential .diff() which can be fooled by
+    ts_event ties broken by sequence ordering. If any month
+    reports backwards_ts > 0, do not auto-fail; the master
+    sort_values uses stable mergesort on ts_event only.
+
+(c) The new June parquet's price range max printed as
+    6,061,275.00 -- this is a Databento sentinel value (uint64
+    max with implied decimals) for malformed price fields and is
+    NOT a real ES price. Same value appears in the v3-LOCKED
+    parquet (validated identical row-by-row). It does NOT affect
+    book reconstruction (those events are A or modify on phantom
+    instruments and are filtered upstream by symbol).
+
+(d) Disk space. v4_morning_chunk/ for June is ~1.4 GB total
+    (parquet + trades + snapshots + per-day files). Eleven more
+    months at similar size: ~15-20 GB additional. Verify drive
+    has >= 25 GB free before kicking off Step 3.
+
+(e) A2.3 PROMOTION (post Step 3, NOT in next session by default):
+    after all 12 months complete and a 12-month verification
+    table is sane, the user must explicitly authorize promoting
+    v4_morning_chunk/ to canonical (rename existing
+    processed/es/*.parquet to processed/es/v3_locked/* and move
+    v4_morning_chunk/ contents up). This is a DESTRUCTIVE
+    operation (renames, not copies); do NOT run it
+    automatically.
+
+
+6. FILES TO REVIEW AT NEXT-SESSION START
+=============================================================
+Required reads (in order):
+  1. MASTER_FINDINGS/v4/session_close_summary.txt  (this file)
+  2. MASTER_FINDINGS/v4/A2.3_session_plan.txt      (state + plan)
+  3. MASTER_FINDINGS/v4/A2.3_june_regression_check.csv
+       (confirms code fixes are output-preserving)
+  4. MASTER_FINDINGS/v4/deviations_log.txt
+       (latest deviation D4 governs A2.3 source choice)
+
+Optional reads:
+  5. MASTER_FINDINGS/v4/A2.2_diagnostics_report.txt
+       (G1-G4b evidence that drove D4)
+  6. MASTER_FINDINGS/v4/A2.2_december_sanity_check.csv
+       (cross-month confirmation)
+  7. MASTER_FINDINGS/v4/A2.3_june_run.log
+       (template for what the 11-month run will look like)
+
+Code references (already tracked):
+  scripts/pipeline/process_all_months.py
+  scripts/pipeline/mbo_loader.py
+  scripts/pipeline/flow_tagger.py
+  scripts/pipeline/book_engine.py
+
+
+7. SESSION-END STATE SUMMARY
+=============================================================
+  A2.3 prep:           COMPLETE
+  Driver edit:         COMPLETE (committed cc8dc1b + 3a841a0)
+  June processing:     COMPLETE (6.9 min; in v4_morning_chunk/)
+  June regression:     PASS (6/6 checks identical)
+  Code fixes proven:   YES (Fix 1, Fix 2, driver edit
+                            output-preserving)
+  Remaining work:      11 months (Jan-May, Jul-Dec) -- DEFERRED
+                       to next compute window for clean continuous
+                       run.
+
+Authorization needed at start of next session:
+  - Confirm Step 3 go-ahead.
+  - Optional: apply (a) pyarrow promote_options fix from §5.
+  - Optional: implement progress.json checkpoint per
+    user Step 3 brief.

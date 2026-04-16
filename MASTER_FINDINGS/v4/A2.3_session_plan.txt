@@ -1,8 +1,39 @@
 A2.3 SESSION PLAN -- invocation, stop points, resumption
 =========================================================
-Date: 2026-04-15
-Status: DRAFT PROPOSAL -- awaiting user review and explicit authorization.
-        A2.3 has NOT started.
+Date: 2026-04-15 (initial draft); updated end-of-session 2026-04-15
+Status: STEP 1, 1.5, 2 COMPLETE. STEP 3 DEFERRED to next compute
+        window. June regression check PASS (6/6 identical to
+        es_june_test/ baseline).
+
+================================================================
+UPDATED STATUS (end of 2026-04-15 session)
+================================================================
+COMPLETED THIS SESSION:
+  Step 1   (driver edit):              committed cc8dc1b
+  Step 1.5 (code-tracking commit):     committed 3a841a0
+  Step 2   (June processing):          completed in 6.9 min
+  Step 2v  (June regression check):    PASS 6/6 identical
+                                       (see A2.3_june_regression_check.csv)
+  Session close summary:               written + committed
+
+DEFERRED TO NEXT SESSION:
+  Step 3   (remaining 11 months):      pending user authorization
+
+NEXT-SESSION SINGLE COMMAND (after authorization):
+  cd C:\Users\ttbea\OneDrive\Desktop\MBO_2025\scripts\pipeline
+  python process_all_months.py --months ^
+    2025-01,2025-02,2025-03,2025-04,2025-05,2025-07,2025-08,^
+    2025-09,2025-10,2025-11,2025-12
+
+  Skip-if-exists guard auto-skips 2025-06 if you accidentally
+  include it. Estimated 4-7 hours wall-clock; budget 8 hours.
+
+See MASTER_FINDINGS/v4/session_close_summary.txt §4-§7 for the
+full handoff (resumption plan, open questions, files to read).
+
+================================================================
+ORIGINAL PROPOSAL (HISTORICAL -- preserved for audit trail)
+================================================================
 
 Prepared after Safeguard 1 (Deviation Entry 4 committed), Safeguard 2
 (December sanity check PASS, identity 199,711 = 199,711), and the three

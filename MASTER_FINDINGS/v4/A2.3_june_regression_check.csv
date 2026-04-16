@@ -1,0 +1,8 @@
+check_id,description,verdict,detail
+1_row_counts,Total row count: new vs es_june_test,PASS,"new=59,680,396 ref=59,680,396 diff=+0"
+2_t_volume_sum,Sum of size where action=='T': new vs es_june_test,PASS,"new=6,450,746 ref=6,450,746 diff=+0"
+3_f_volume_sum,Sum of size where action=='F': new vs es_june_test,PASS,"new=6,524,347 ref=6,524,347 diff=+0"
+5_byte_identical_mbo,1000 random raw-MBO rows byte-identical for all columns,PASS,n=1000 cols_checked=15 mismatches={}
+4_mean_spread,Mean of snapshot spread column (6-decimal tolerance),PASS,new=0.2590806878 ref=0.2590806878 diff=+0.0000000000
+6_byte_identical_snaps,1000 random snapshot rows byte-identical for all columns,PASS,n=1000 cols_checked=24 mismatches={}
+VERDICT,Overall A2.3 Step 2 regression check verdict,PASS,"All 6 checks pass; A2.3 code (Fix 1, Fix 2, driver edit) confirmed output-preserving against es_june_test/ baseline."
