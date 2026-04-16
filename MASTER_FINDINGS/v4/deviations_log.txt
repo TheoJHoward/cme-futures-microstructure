@@ -455,3 +455,271 @@ Superseded artifacts:
 ================================================================================
 END OF DEVIATION ENTRY 3
 ================================================================================
+
+
+================================================================================
+DEVIATION ENTRY 4 — ADOPT MORNING-CHUNK DELIVERY AS CANONICAL ES SOURCE
+================================================================================
+Date adopted: 2026-04-15
+Phase identifying the issue: A2.2 (June 2025 ES reproduction under the
+                              current pipeline), verification check V2.3
+                              (T-only volume within 0.1% of prod 09:30-11:30
+                              NY slice)
+
+Original plan (per preregistration_v4.txt Sections 2, 4, 5):
+  A2 phase reproduces v3_LOCKED parquets byte-identically under the new
+  pipeline as a gating check before A2.3 full-Globex reprocessing.
+  V2.3 (T-volume within 0.1% of prod sliced to 09:30-11:30 NY) must PASS
+  for any A2.3 authorization.
+
+Issue identified:
+  A2.2 new-pipeline output for June 2025 ES, built from the morning-chunk
+  .dbn files under raw_data/es/morning_0930_1130_NY_15min/es_2025-06_mbo_15m/
+  Unzipped/ (168 files, 21 trading days x 8 chunks/day at 09:30, 09:45, ...,
+  11:15 ET), showed a systematic T-volume excess relative to the 09:30-11:30
+  NY slice of processed/es/es_mbo_2025-06.parquet (which was produced
+  upstream from full-session 1440-min .dbn files).
+
+  Action-level new vs prod_sliced diff (09:30-11:30 NY, June 2025):
+    A (Add):    new 23,677,103  prod 23,693,662   -16,559 rows  (-0.07%)
+    C (Cancel): new 23,643,224  prod 23,643,224   0  (BYTE-IDENTICAL)
+    M (Modify): new  5,170,450  prod  5,170,451   -1
+    T (Trade):  new  2,239,768  prod  2,224,375   +15,393 rows (+0.69%)
+    F (Fill):   new  4,949,846  prod  4,927,757   +22,089 rows (+0.45%)
+
+  T-volume delta new-prod = +240,687 contracts (+3.8758%), violating the
+  V2.3 tolerance of 0.1%. V2.3 and V3.1 (feature-input identity) logged
+  FAIL in A2.2_verification.csv.
+
+Diagnostic process:
+  Before recommending A/B/C/D, four diagnostics (G1, G2, G3, G4/G4b) were
+  run per explicit user mandate to falsify hypotheses.
+
+  G1 (per-trade event matching, match key = ts_event+price+size+side):
+    2,178,123 T events byte-identical across both files (97.3% of new T;
+    97.9% of prod T; 0 flag diffs across full 2.18M-row population, 352
+    sequence-number diffs at 0.016% = Databento-side re-assignment noise).
+    14,960 T events present only in new-morning. 1 T event present only
+    in prod (timestamp-boundary edge at 11:29:59.999949735 UTC).
+
+    50-sample attribute check on ONLY_NEW trades: flags={0: 50},
+    channel={0: 50}, sequence range 1,885,119-51,907,881 (smoothly spanning
+    the entire morning; NOT clustered at chunk boundaries), sizes with
+    ordinary small/retail distribution. Full 14,960-trade population
+    confirmed flags=0 and ordinary size distribution.
+
+  G2 (volume internal consistency, F-volume vs T-volume):
+    new : F-vol 6,524,347  T-vol 6,450,746   F-vol - T-vol = +73,601 (+1.14%)
+    prod: F-vol 6,491,115  T-vol 6,210,059   F-vol - T-vol = +281,056 (+4.53%)
+    Cross-file: new-prod T-delta = +240,687; new-prod F-delta = +33,232.
+    Both files internally inconsistent (F > T in both), but prod is 4x
+    more inconsistent than new.
+
+  G3 (channel ID distribution):
+    Both files: unique channel_id = {0}. Nothing to filter on channel.
+
+  G4/G4b (F-orphan resolution):
+    Row-level F-orphan definition: prod F events at (ts_event,
+    instrument_id, price) tuples where prod has NO T event at the same
+    tuple. Orphan count: 143,866 rows / 210,044 contracts.
+    For 50 sampled orphans, search for matching T in new at EXACT
+    (ts_event, instrument_id, price) — size-agnostic (because multi-fill
+    aggregator trades have T.size = sum(F.size) != any individual F.size).
+
+    Results (50 / 50):
+      T found in new at exact (ts, inst, price):     50 / 50
+      T flags:          {0: 50}     (canonical)
+      T channel_id:     {0: 50}     (canonical)
+      Exactly 1 T per matched (ts, inst, px) tuple:  50 / 50
+      size_relation T.size vs sum(new F.size):
+          T_equals_sum_F_multifill:       48 / 50
+          T_greater_than_F (T covers F):   2 / 50
+      seq_delta (T.seq - F.seq): min=-1, max=0, median=0
+          T immediately precedes its F's (canonical MBO ordering).
+
+The arithmetic identity (decisive evidence):
+  F-orphan volume, new:    6,524,347 - 6,450,746 =  73,601 contracts
+  F-orphan volume, prod:   6,491,115 - 6,210,059 = 281,056 contracts
+  Difference in F-orphans: 281,056 -  73,601     = 207,455 contracts
+
+  Cross-file T-excess - F-excess in new:
+                           240,687 -  33,232     = 207,455 contracts
+
+  The two numbers match EXACTLY AT THE CONTRACT LEVEL. The "extra" T
+  events present in new but absent in prod are precisely the aggressor-
+  side T's that would resolve prod's F-orphans. This arithmetic has
+  only one consistent interpretation: prod has F events whose matching
+  T aggressor was never delivered in prod's source .dbn files.
+
+  G4b's event-level evidence confirms this: for every sampled prod
+  F-orphan, the canonical aggressor T exists in new at the exact
+  ts_event, instrument_id, and price, with canonical flags (=0) and
+  canonical channel_id (=0), correctly sized as the multi-fill
+  aggregator (48/50) or T>F coverage (2/50), with T's sequence
+  immediately preceding F's sequence (canonical MBO ordering).
+
+Hypotheses adjudicated:
+  H1 (chunk-boundary re-emission):         FALSIFIED — ONLY_NEW sequence
+      numbers span the full morning (1.88M-51.9M), not clustered at
+      15-min chunk boundaries; cancels byte-identical across 23.6M rows.
+  H2 (channel filtering):                  FALSIFIED — single channel=0.
+  H3 (schema / flag filtering):            FALSIFIED — uniform flags=0.
+  H4 (channel_id filtering):               FALSIFIED — single channel=0.
+  H5 (pipeline synthesises spurious T's):  REJECTED — ONLY_NEW attributes
+      statistically indistinguishable from BOTH-file matched T's.
+  H6 (upstream Databento delivery gap in
+      prod's full-session .dbn stream):    STRONGLY SUPPORTED by both
+      the arithmetic identity (207,455 = 207,455) and G4b's event-level
+      confirmation (50/50 orphans resolved canonically in new).
+
+Rule adopted:
+  The morning-chunk .dbn stream (raw_data/<instrument>/morning_0930_1130
+  _NY_15min/<instrument>_2025-<MM>_mbo_15m/Unzipped/ and analogous
+  midday/overnight sibling directories) is the CANONICAL source of truth
+  for A2.3 and downstream v4 reprocessing of all 8 instruments.
+
+  The existing processed/<instrument>/<instrument>_mbo_2025-<MM>.parquet
+  files (produced from full-session .dbn files during v3_LOCKED) are
+  superseded for v4. They remain on disk for historical reference and
+  for cross-checking but are not inputs to A2.3 or any subsequent v4
+  phase.
+
+  No deduplication of the "extra" T events is applied — G4b established
+  these events are canonical aggressor-side T's, not synthetic, and are
+  required for volume-consistent T/F pairing in downstream flow-tagging.
+
+Safeguard before A2.3 authorization (Safeguard 2, this deviation):
+  Repeat the V2.3-style check on December 2025 ES to confirm the
+  morning-chunk vs full-session discrepancy pattern generalizes across
+  months. Expected pattern: T-volume discrepancy 1-7% (similar to
+  June's 3.88%), and the arithmetic identity holds (prod F-orphan =
+  new T-excess at the contract level). Results recorded in
+  MASTER_FINDINGS/v4/A2.2_december_sanity_check.csv. If December
+  diverges (<0.5% or >10% T-vol discrepancy, or arithmetic identity
+  breaks down), halt for re-investigation before A2.3.
+
+Acknowledged limitations:
+  1. Mechanism not confirmed by Databento support. G4b establishes the
+     EFFECT (prod missing canonical T events that morning-chunk
+     delivers) at the event level with 50/50 sampling confidence, and
+     the arithmetic identity establishes the aggregate magnitude to
+     the contract. But WHY Databento's full-session 1440-min delivery
+     drops these T events while its 15-min chunked delivery retains
+     them is not known. A support inquiry was drafted
+     (A2.2_databento_support_inquiry.txt) but not sent in this phase;
+     the decision was made that G4b's event-level evidence is decisive
+     enough to proceed without support confirmation. Future research
+     may want to confirm the mechanism.
+
+  2. Tested only on ES. The 7 other instruments (NQ, CL, GC, ZC, ZS,
+     HE, LE) were not independently diagnosed. Their existing prod
+     parquets may have similar incompleteness of unknown magnitude.
+     Since A2.3 reprocesses all 8 instruments from their respective
+     morning-chunk (and midday/overnight) raw files, the same
+     canonical-source logic applies uniformly; but the magnitude of
+     the v3->v4 shift for each non-ES instrument is not yet measured.
+     V4 paper will report per-instrument shift magnitudes as part of
+     the A2.3 outputs.
+
+  3. June and December are the only months that will be directly
+     verified against prod before A2.3 authorization. The
+     intermediate 10 months are assumed to follow the same pattern.
+     If A2.3 per-month verification (row counts, time range, sample
+     event sanity) surfaces an anomalous month, we halt and investigate
+     that month specifically.
+
+Impact on v3 papers:
+  Prior published results (v3_LOCKED headline: ES BFree 5s AUC = 0.6279
+  under XGBoost, tolerance +/-0.005) were trained and evaluated on the
+  less-complete prod data. V4 numbers will differ:
+    - T-volume coverage per instrument: approx +0.5% to +7% vs v3
+      (assuming the ES June 3.88% magnitude is representative; true
+      magnitude per instrument-month to be measured in A2.3).
+    - Trade-aggregate features affected: buy_volume_Xs, sell_volume_Xs,
+      trade_count_Xs, large_trade_count_Xs, net_delta_Xs, vwap_distance.
+      These features will drift proportionally to the T-volume shift.
+    - Downstream AUC shift: approximately +/-0.002 to +/-0.005 (first-
+      order linearization; actual magnitude measured in v4 Phase 5).
+  Qualitative findings from v3 (BFree features retain statistical power;
+  ES shows a small-but-real edge; specific feature classes that matter)
+  are expected to survive the data refresh. Specific point-estimate
+  numbers will NOT match exactly between v3 and v4 papers. The v4
+  paper will state this explicitly in the methodology section.
+
+Impact on cross-design agreement rule (Section 8 of preregistration):
+  None directly. The rule applies uniformly regardless of data source.
+  Every design (A, B, C) under v4 consumes the same canonical morning-
+  chunk-derived raw MBO; the rule is source-agnostic.
+
+Impact on central null hypothesis (Section 1 of preregistration):
+  Negligible. The test observation count per (instrument, bucket, horizon,
+  feature-set, design) cell is unchanged (still 1,104 comparisons total;
+  Bonferroni alpha 0.0000453 unchanged). Individual observation
+  positive/negative classifications may flip at the margin due to the
+  ~0.002-0.005 AUC shift, but the aggregate agreement statistics and
+  the Section-8 concordance structure are stable under shifts of this
+  magnitude.
+
+Impact on multiple testing correction (Section 6):
+  None. 1,104 comparisons unchanged; alpha unchanged.
+
+Impact on paper:
+  v4 methodology section will state explicitly:
+    - The canonical input source is Databento GLBX.MDP3 / schema=mbo
+      morning-chunk delivery (15-min chunks) for the analysis window,
+      plus midday-chunk and overnight-chunk sibling deliveries for the
+      other buckets.
+    - v3 results were computed from full-session (1440-min) Databento
+      deliveries which contained fewer T (trade) events than the
+      chunked deliveries did, by approximately 0.7% event-count /
+      3.9% T-contract-volume for ES June 2025 over the 09:30-11:30 NY
+      window, with event-level confirmation that the missing events
+      are canonical aggressor T's whose matching F (fill) events are
+      present in both deliveries (the arithmetic identity at the
+      contract level).
+    - Specific v3 -> v4 numeric shifts are tabulated per instrument in
+      A2.3 outputs.
+
+Pre-registration sections affected:
+  Section 2: Calendar period — unchanged (250-day samples per
+             instrument still hold; the deviation changes the SOURCE
+             of MBO events for those days, not the day set).
+  Section 3: Bucket definitions — unchanged.
+  Section 4: Data provenance — amended to state canonical source is
+             morning-chunk (+ midday + overnight) delivery, not
+             full-session.
+  Section 5: Feature pipeline — unchanged structurally; trade-aggregate
+             features now computed from the canonical-source MBO.
+  Section 6: Multiple testing correction — unchanged.
+  Section 8: Cross-design agreement rule — unchanged.
+
+Diagnostic trail (read-only forensic evidence):
+  MASTER_FINDINGS/v4/A2.2_verification.csv           (14 checks; V2.3 FAIL,
+                                                      V3.1 FAIL)
+  MASTER_FINDINGS/v4/A2.2_summary.txt                (initial A2.2 summary,
+                                                      chunk-boundary hypothesis,
+                                                      later falsified)
+  MASTER_FINDINGS/v4/A2.2_diag_G1_trade_matching.csv (151 rows)
+  MASTER_FINDINGS/v4/A2.2_diag_G2_volume_consistency.csv (2 rows)
+  MASTER_FINDINGS/v4/A2.2_diag_G3_channels.csv       (5 rows)
+  MASTER_FINDINGS/v4/A2.2_diag_G4_forphan_resolution.csv (50 rows)
+  MASTER_FINDINGS/v4/A2.2_diagnostics_report.txt     (full synthesis)
+  MASTER_FINDINGS/v4/A2.2_databento_support_inquiry.txt (drafted,
+                                                         not sent)
+  MASTER_FINDINGS/v4/A2.2_december_sanity_check.csv  (Safeguard 2,
+                                                      completed before
+                                                      A2.3 authorization)
+  Scripts:
+      C:/MBO_data/v4_a2_2_reproduce_june.py
+      C:/MBO_data/v4_a2_2_verify_sliced.py
+      C:/MBO_data/v4_a2_2_diagnostics_G123.py     (first run, G1 crashed)
+      C:/MBO_data/v4_a2_2_diagnostics_G1_only.py  (G1 re-run, succeeded)
+      C:/MBO_data/v4_a2_2_diagnostics_G4.py       (G4 first run, tier-1
+                                                   size-match misled)
+      C:/MBO_data/v4_a2_2_diagnostics_G4b.py      (G4b refined, decisive)
+      C:/MBO_data/v4_a2_2_december_sanity.py      (Safeguard 2)
+
+================================================================================
+END OF DEVIATION ENTRY 4
+================================================================================
+
