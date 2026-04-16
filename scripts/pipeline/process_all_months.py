@@ -36,10 +36,11 @@ from __future__ import annotations
 
 import argparse
 import gc
+import json
 import sys
 import time
 import traceback
-from datetime import timedelta
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Optional
 
@@ -530,6 +531,48 @@ def load_jan2026_summary() -> dict:
     return summary
 
 
+PROGRESS_PATH = Path(
+    r"C:\Users\ttbea\OneDrive\Desktop\MBO_2025\MASTER_FINDINGS\v4"
+    r"\A2.3_progress.json"
+)
+
+
+def _write_progress(summaries: list[dict], selected_labels: list[str]) -> None:
+    """Write incremental progress after each month completes."""
+    n_ok = sum(1 for s in summaries if s.get("status") == "OK")
+    n_skip = sum(1 for s in summaries if s.get("status") == "SKIPPED")
+    n_fail = sum(1 for s in summaries
+                 if s.get("status", "").startswith("FAILED"))
+    progress = {
+        "updated": datetime.now().isoformat(timespec="seconds"),
+        "months_requested": selected_labels,
+        "months_completed": n_ok,
+        "months_skipped": n_skip,
+        "months_failed": n_fail,
+        "months_remaining": len(selected_labels) - len(summaries),
+        "per_month": [],
+    }
+    for s in summaries:
+        entry = {
+            "label": s["label"],
+            "status": s.get("status", "UNKNOWN"),
+            "elapsed_min": s.get("elapsed_min", 0),
+        }
+        if s.get("status") == "OK":
+            entry.update({
+                "rows": s.get("n_rows"),
+                "trading_days": s.get("n_days"),
+                "trade_messages": s.get("n_trade_msgs"),
+                "trade_volume": s.get("trade_volume"),
+                "price_min": s.get("price_min"),
+                "price_max": s.get("price_max"),
+                "recon_snapshots": s.get("recon_snaps"),
+            })
+        progress["per_month"].append(entry)
+    PROGRESS_PATH.parent.mkdir(parents=True, exist_ok=True)
+    PROGRESS_PATH.write_text(json.dumps(progress, indent=2), encoding="utf-8")
+
+
 def _parse_args(argv: Optional[list[str]] = None) -> argparse.Namespace:
     p = argparse.ArgumentParser(
         description=("A2.3 driver: process ES morning-chunk months through "
@@ -707,6 +750,12 @@ if __name__ == "__main__":
 
         print(f"\n  Month {label} completed in {month_elapsed:.1f}s "
               f"({month_elapsed / 60:.1f} min)")
+
+        # Write incremental progress after each month
+        _write_progress(
+            summaries,
+            [m["label"] for m in selected_months],
+        )
 
     # Load Jan 2026 summary for comparison
     print(f"\n{'=' * 78}")
