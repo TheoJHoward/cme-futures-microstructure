@@ -112,3 +112,17 @@ Phases: 1 (wait A2.3) -> 2 (verify) -> 3 (A3 buckets) -> 4 (summary)
         Hard-fail criteria (bucket bug / AUC / bounce outliers):
           NONE tripped. Proceeding to Phase 4.
         Saved: A3_sanity_check_results.csv
+
+[21:46] Committed A3 artifacts.
+        Commit: b696db7 "A3 complete: bucket assignment and
+                          cross-instrument sanity check"
+
+[21:48] PHASE 4: Wrote MASTER_FINDINGS/v4/overnight_summary.txt.
+        All 4 phases complete. Final commit pending.
+
+[21:48] OVERNIGHT RUN COMPLETE.
+        Total wall clock: ~188 min (~3h 8m) incl all phases.
+        Verdict: PASS (with documented notes on pre-existing v3
+                 spread issues in NQ/ZC/ZS and pre-reg volume band
+                 calibration for single-front-month data).
+        A4 (Phase 5 Design) ready to begin at morning review.
