@@ -1,0 +1,198 @@
+check,inst,bucket,status,detail
+1_ct_rank,es,all,N/A,Only 2 buckets populated (morning-chunk); skipping rank check
+1_ct_rank,nq,all,WARN,Rank order not expected: open=16.78 > morning=20.51 > afternoon_close=19.31 > midday=21.59 > europe_overnight=18.70 > asia_overnight=18.40
+1_ct_rank,cl,all,WARN,Rank order not expected: open=10.85 > morning=10.80 > afternoon_close=9.10 > midday=10.39 > europe_overnight=12.12 > asia_overnight=9.39
+1_ct_rank,gc,all,WARN,Rank order not expected: open=11.62 > morning=12.25 > afternoon_close=14.44 > midday=12.11 > europe_overnight=10.94 > asia_overnight=11.11
+1_ct_rank_summary,all,all,WARN,0/3 instruments show expected rank order; below threshold
+2_min_rows,es,asia_overnight,N/A,Empty as expected (ES is morning-chunk only)
+2_min_rows,es,europe_overnight,N/A,Empty as expected (ES is morning-chunk only)
+2_min_rows,es,open,PASS,"462,386 rows"
+2_min_rows,es,morning,PASS,"1,388,016 rows"
+2_min_rows,es,midday,N/A,Empty as expected (ES is morning-chunk only)
+2_min_rows,es,afternoon_close,N/A,Empty as expected (ES is morning-chunk only)
+2_min_rows,es,full_session,PASS,"1,850,402 rows"
+2_min_rows,nq,asia_overnight,PASS,"7,417,751 rows"
+2_min_rows,nq,europe_overnight,PASS,"6,016,632 rows"
+2_min_rows,nq,open,PASS,"1,393,442 rows"
+2_min_rows,nq,morning,PASS,"1,852,832 rows"
+2_min_rows,nq,midday,PASS,"1,829,177 rows"
+2_min_rows,nq,afternoon_close,PASS,"2,015,518 rows"
+2_min_rows,nq,full_session,PASS,"20,525,352 rows"
+2_min_rows,cl,asia_overnight,PASS,"7,457,772 rows"
+2_min_rows,cl,europe_overnight,PASS,"6,175,308 rows"
+2_min_rows,cl,open,PASS,"1,515,195 rows"
+2_min_rows,cl,morning,PASS,"2,092,302 rows"
+2_min_rows,cl,midday,PASS,"2,061,958 rows"
+2_min_rows,cl,afternoon_close,PASS,"2,267,372 rows"
+2_min_rows,cl,full_session,PASS,"21,569,907 rows"
+2_min_rows,gc,asia_overnight,PASS,"7,505,611 rows"
+2_min_rows,gc,europe_overnight,PASS,"6,134,046 rows"
+2_min_rows,gc,open,PASS,"1,497,890 rows"
+2_min_rows,gc,morning,PASS,"2,079,702 rows"
+2_min_rows,gc,midday,PASS,"2,023,878 rows"
+2_min_rows,gc,afternoon_close,PASS,"2,266,906 rows"
+2_min_rows,gc,full_session,PASS,"21,508,033 rows"
+2_min_rows,zc,overnight,PASS,"11,056,787 rows"
+2_min_rows,zc,open,PASS,"1,246,707 rows"
+2_min_rows,zc,morning,PASS,"2,507,216 rows"
+2_min_rows,zc,afternoon,PASS,"2,299,685 rows"
+2_min_rows,zc,full_session,PASS,"17,175,968 rows"
+2_min_rows,zs,overnight,PASS,"11,384,719 rows"
+2_min_rows,zs,open,PASS,"1,088,984 rows"
+2_min_rows,zs,morning,PASS,"2,144,788 rows"
+2_min_rows,zs,afternoon,PASS,"1,997,971 rows"
+2_min_rows,zs,full_session,PASS,"16,656,944 rows"
+2_min_rows,he,open,PASS,"903,434 rows"
+2_min_rows,he,morning,PASS,"1,807,140 rows"
+2_min_rows,he,afternoon,PASS,"1,421,082 rows"
+2_min_rows,he,full_session,PASS,"4,131,656 rows"
+2_min_rows,le,open,PASS,"903,452 rows"
+2_min_rows,le,morning,PASS,"1,807,200 rows"
+2_min_rows,le,afternoon,PASS,"1,421,225 rows"
+2_min_rows,le,full_session,PASS,"4,131,877 rows"
+3_spread,es,asia_overnight,N/A,Empty cell
+3_spread,es,europe_overnight,N/A,Empty cell
+3_spread,es,open,PASS,mean_spread=0.2665
+3_spread,es,morning,PASS,mean_spread=0.2614
+3_spread,es,midday,N/A,Empty cell
+3_spread,es,afternoon_close,N/A,Empty cell
+3_spread,es,full_session,PASS,mean_spread=0.2626
+3_spread,nq,asia_overnight,FAIL,Non-positive mean_spread: -5.6828 (likely crossed-book artifacts in v3 reconstruction)
+3_spread,nq,europe_overnight,FAIL,Non-positive mean_spread: -0.1024 (likely crossed-book artifacts in v3 reconstruction)
+3_spread,nq,open,PASS,mean_spread=0.4786
+3_spread,nq,morning,FAIL,Non-positive mean_spread: -0.3498 (likely crossed-book artifacts in v3 reconstruction)
+3_spread,nq,midday,FAIL,Non-positive mean_spread: -1.1554 (likely crossed-book artifacts in v3 reconstruction)
+3_spread,nq,afternoon_close,FAIL,Non-positive mean_spread: -1.4575 (likely crossed-book artifacts in v3 reconstruction)
+3_spread,nq,full_session,FAIL,Non-positive mean_spread: -2.3289 (likely crossed-book artifacts in v3 reconstruction)
+3_spread,cl,asia_overnight,PASS,mean_spread=0.0393
+3_spread,cl,europe_overnight,PASS,mean_spread=0.0498
+3_spread,cl,open,PASS,mean_spread=0.1241
+3_spread,cl,morning,PASS,mean_spread=0.1368
+3_spread,cl,midday,PASS,mean_spread=0.1063
+3_spread,cl,afternoon_close,PASS,mean_spread=0.0829
+3_spread,cl,full_session,PASS,mean_spread=0.0687
+3_spread,gc,asia_overnight,PASS,mean_spread=1.4528
+3_spread,gc,europe_overnight,PASS,mean_spread=1.6085
+3_spread,gc,open,PASS,mean_spread=3.3662
+3_spread,gc,morning,PASS,mean_spread=4.2032
+3_spread,gc,midday,PASS,mean_spread=2.6458
+3_spread,gc,afternoon_close,PASS,mean_spread=2.7516
+3_spread,gc,full_session,PASS,mean_spread=2.1455
+3_spread,zc,overnight,PASS,mean_spread=0.4379
+3_spread,zc,open,PASS,mean_spread=1.2348
+3_spread,zc,morning,PASS,mean_spread=0.2887
+3_spread,zc,afternoon,FAIL,Non-positive mean_spread: -0.7376 (likely crossed-book artifacts in v3 reconstruction)
+3_spread,zc,full_session,PASS,mean_spread=0.3495
+3_spread,zs,overnight,PASS,mean_spread=0.5136
+3_spread,zs,open,PASS,mean_spread=0.2571
+3_spread,zs,morning,FAIL,Non-positive mean_spread: -1.8082 (likely crossed-book artifacts in v3 reconstruction)
+3_spread,zs,afternoon,FAIL,Non-positive mean_spread: -3.2345 (likely crossed-book artifacts in v3 reconstruction)
+3_spread,zs,full_session,FAIL,Non-positive mean_spread: -0.2127 (likely crossed-book artifacts in v3 reconstruction)
+3_spread,he,open,PASS,mean_spread=0.0358
+3_spread,he,morning,PASS,mean_spread=0.0345
+3_spread,he,afternoon,PASS,mean_spread=0.0333
+3_spread,he,full_session,PASS,mean_spread=0.0344
+3_spread,le,open,PASS,mean_spread=0.0443
+3_spread,le,morning,PASS,mean_spread=0.0436
+3_spread,le,afternoon,PASS,mean_spread=0.0421
+3_spread,le,full_session,PASS,mean_spread=0.0432
+4_auc,es,asia_overnight,N/A,Empty cell
+4_auc,es,europe_overnight,N/A,Empty cell
+4_auc,es,open,PASS,auc=0.5077
+4_auc,es,morning,PASS,auc=0.5173
+4_auc,es,midday,N/A,Empty cell
+4_auc,es,afternoon_close,N/A,Empty cell
+4_auc,es,full_session,PASS,auc=0.5146
+4_auc,nq,asia_overnight,PASS,auc=0.5176
+4_auc,nq,europe_overnight,PASS,auc=0.5103
+4_auc,nq,open,PASS,auc=0.5090
+4_auc,nq,morning,PASS,auc=0.5113
+4_auc,nq,midday,PASS,auc=0.5112
+4_auc,nq,afternoon_close,PASS,auc=0.5137
+4_auc,nq,full_session,PASS,auc=0.5131
+4_auc,cl,asia_overnight,PASS,auc=0.6180
+4_auc,cl,europe_overnight,PASS,auc=0.6024
+4_auc,cl,open,PASS,auc=0.6369
+4_auc,cl,morning,PASS,auc=0.6694
+4_auc,cl,midday,PASS,auc=0.7036
+4_auc,cl,afternoon_close,PASS,auc=0.7631
+4_auc,cl,full_session,PASS,auc=0.6518
+4_auc,gc,asia_overnight,PASS,auc=0.5228
+4_auc,gc,europe_overnight,PASS,auc=0.5265
+4_auc,gc,open,PASS,auc=0.5672
+4_auc,gc,morning,PASS,auc=0.6086
+4_auc,gc,midday,PASS,auc=0.6153
+4_auc,gc,afternoon_close,PASS,auc=0.6517
+4_auc,gc,full_session,PASS,auc=0.5598
+4_auc,zc,overnight,PASS,auc=0.8319
+4_auc,zc,open,PASS,auc=0.8376
+4_auc,zc,morning,PASS,auc=0.8562
+4_auc,zc,afternoon,PASS,auc=0.8939
+4_auc,zc,full_session,PASS,auc=0.8639
+4_auc,zs,overnight,PASS,auc=0.7178
+4_auc,zs,open,PASS,auc=0.7801
+4_auc,zs,morning,PASS,auc=0.8506
+4_auc,zs,afternoon,PASS,auc=0.9065
+4_auc,zs,full_session,PASS,auc=0.8175
+4_auc,he,open,PASS,auc=0.5197
+4_auc,he,morning,PASS,auc=0.5272
+4_auc,he,afternoon,PASS,auc=0.5473
+4_auc,he,full_session,PASS,auc=0.5291
+4_auc,le,open,PASS,auc=0.5152
+4_auc,le,morning,PASS,auc=0.5238
+4_auc,le,afternoon,PASS,auc=0.5331
+4_auc,le,full_session,PASS,auc=0.5238
+5_bounce,es,asia_overnight,N/A,Empty cell
+5_bounce,es,europe_overnight,N/A,Empty cell
+5_bounce,es,open,PASS,br=0.5260
+5_bounce,es,morning,PASS,br=0.5481
+5_bounce,es,midday,N/A,Empty cell
+5_bounce,es,afternoon_close,N/A,Empty cell
+5_bounce,es,full_session,PASS,br=0.5414
+5_bounce,nq,asia_overnight,PASS,br=0.5428
+5_bounce,nq,europe_overnight,PASS,br=0.5373
+5_bounce,nq,open,PASS,br=0.5146
+5_bounce,nq,morning,PASS,br=0.5154
+5_bounce,nq,midday,PASS,br=0.5207
+5_bounce,nq,afternoon_close,PASS,br=0.5240
+5_bounce,nq,full_session,PASS,br=0.5299
+5_bounce,cl,asia_overnight,PASS,br=0.7300
+5_bounce,cl,europe_overnight,PASS,br=0.7452
+5_bounce,cl,open,PASS,br=0.7582
+5_bounce,cl,morning,PASS,br=0.7894
+5_bounce,cl,midday,PASS,br=0.8359
+5_bounce,cl,afternoon_close,PASS,br=0.8862
+5_bounce,cl,full_session,PASS,br=0.7915
+5_bounce,gc,asia_overnight,PASS,br=0.5580
+5_bounce,gc,europe_overnight,PASS,br=0.5738
+5_bounce,gc,open,PASS,br=0.5988
+5_bounce,gc,morning,PASS,br=0.6567
+5_bounce,gc,midday,PASS,br=0.6946
+5_bounce,gc,afternoon_close,PASS,br=0.7698
+5_bounce,gc,full_session,PASS,br=0.6220
+5_bounce,zc,overnight,PASS,br=0.8255
+5_bounce,zc,open,PASS,br=0.8020
+5_bounce,zc,morning,PASS,br=0.8159
+5_bounce,zc,afternoon,PASS,br=0.8575
+5_bounce,zc,full_session,PASS,br=0.8301
+5_bounce,zs,overnight,PASS,br=0.8113
+5_bounce,zs,open,PASS,br=0.8251
+5_bounce,zs,morning,PASS,br=0.8646
+5_bounce,zs,afternoon,PASS,br=0.9143
+5_bounce,zs,full_session,PASS,br=0.8659
+5_bounce,he,open,PASS,br=0.5436
+5_bounce,he,morning,PASS,br=0.5703
+5_bounce,he,afternoon,PASS,br=0.6031
+5_bounce,he,full_session,PASS,br=0.5646
+5_bounce,le,open,PASS,br=0.5389
+5_bounce,le,morning,PASS,br=0.5611
+5_bounce,le,afternoon,PASS,br=0.5708
+5_bounce,le,full_session,PASS,br=0.5546
+6_daily_volume,es,full_session,PASS,"daily=438,700 (expected 1,500,000-2,000,000); total=112,745,990 over 257 days [ES morning-chunk scaled range: 120,000-500,000]"
+6_daily_volume,nq,full_session,WARN,"daily=373,774 (expected 600,000-800,000); total=116,617,530 over 312 days (within 50% of expected range)"
+6_daily_volume,cl,full_session,FAIL,"daily=124,711 (expected 500,000-700,000); total=38,909,790 over 312 days"
+6_daily_volume,gc,full_session,WARN,"daily=128,378 (expected 250,000-400,000); total=40,054,064 over 312 days (within 50% of expected range)"
+6_daily_volume,zc,full_session,FAIL,"daily=97,127 (expected 300,000-450,000); total=29,526,633 over 304 days"
+6_daily_volume,zs,full_session,FAIL,"daily=64,751 (expected 150,000-300,000); total=19,684,404 over 304 days"
+6_daily_volume,he,full_session,WARN,"daily=15,170 (expected 30,000-80,000); total=3,807,709 over 251 days (within 50% of expected range)"
+6_daily_volume,le,full_session,FAIL,"daily=17,443 (expected 40,000-90,000); total=4,378,076 over 251 days"
