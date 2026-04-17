@@ -80,3 +80,12 @@ test_out.txt
 Thumbs.db
 desktop.ini
 *.lnk
+
+# ===== PC2 transfer v4 =====
+# The parquet data is too large for git (~9 GB). Commit only the
+# metadata files (manifest, scripts, README, pilot script + target).
+/PC2_TRANSFER_v4/processed/
+/PC2_TRANSFER_v4/MASTER_FINDINGS/
+/PC2_TRANSFER_v4/scripts/
+/PC2_TRANSFER_v4/pilot/pilot_results.json
+/PC2_TRANSFER_v4/pilot/pilot_run_pc1.log

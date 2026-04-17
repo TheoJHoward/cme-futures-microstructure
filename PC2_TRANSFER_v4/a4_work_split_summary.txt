@@ -1,0 +1,37 @@
+A4 WORK SPLIT SUMMARY
+==============================
+Total cells:            46 (all A3 bucket stats rows, incl. full_session meta)
+Runs per cell:          48 (6 archs x 4 horizons x 2 feature sets)
+Per-run time model:     tree = 0.5 min/1M rows  (calibrated from pilot: 13s on 0.7M rows)
+                        DL   = 5.0 min/1M rows  (rough; actual may vary on PC2 GPU/CPU mix)
+Avg per-run factor:     2.75 min per 1M rows (50/50 tree/DL blend)
+
+PC1:
+  cells:                23
+  total runs:           1104
+  estimated minutes:    15742.5
+  estimated hours:      262.4
+  estimated days (24h): 10.9
+
+PC2:
+  cells:                23
+  total runs:           1104
+  estimated minutes:    15742.1
+  estimated hours:      262.4
+  estimated days (24h): 10.9
+
+Balance ratio PC1/PC2: 1.000   (target 0.9 - 1.1 -> OK)
+
+Bin-packing method:     Longest-Processing-Time-First (LPT) greedy
+                        Sort cells by est_total_minutes desc, assign each
+                        to the PC with the currently smaller total.
+
+PER-INSTRUMENT BREAKDOWN:
+  CL:  PC1=['asia_overnight', 'europe_overnight', 'midday']  PC2=['afternoon_close', 'full_session', 'morning', 'open']
+  ES:  PC1=['afternoon_close', 'asia_overnight', 'midday', 'open']  PC2=['europe_overnight', 'full_session', 'morning']
+  GC:  PC1=['afternoon_close', 'full_session', 'morning', 'open']  PC2=['asia_overnight', 'europe_overnight', 'midday']
+  HE:  PC1=['full_session']  PC2=['afternoon', 'morning', 'open']
+  LE:  PC1=['afternoon', 'morning', 'open']  PC2=['full_session']
+  NQ:  PC1=['europe_overnight', 'full_session', 'morning']  PC2=['afternoon_close', 'asia_overnight', 'midday', 'open']
+  ZC:  PC1=['afternoon', 'full_session']  PC2=['morning', 'open', 'overnight']
+  ZS:  PC1=['morning', 'open', 'overnight']  PC2=['afternoon', 'full_session']
