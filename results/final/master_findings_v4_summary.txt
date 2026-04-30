@@ -1,0 +1,117 @@
+================================================================================
+A8 STEP 1: Load all results
+================================================================================
+a4 isolation A: 2208 rows (target 2208)
+a5 isolation B: 2208 rows (target 2208)
+a6 isolation C: 2208 rows (target 2208)
+a7 pooled    : 3840 rows (target 3840)
+synthesis    : 46 rows (target 46)
+
+================================================================================
+A8 STEP 2: Criterion 3 — Design B 5/6 block consistency on best run per cell
+================================================================================
+Cells passing 5/6 block consistency in Design B: 45/46
+Saved -> a8_criterion3_designB_blocks.csv
+
+================================================================================
+A8 STEP 3: Criterion 4 — Design C ≥5/6 fold consistency (best run per cell)
+  Note: A6 isolation stored 6 fold-test AUCs (block_1..6) of 8 folds;
+        proportional threshold 5/6 ≈ pre-reg's 6/8.
+================================================================================
+Cells passing ≥5/6 fold consistency in Design C: 46/46
+Saved -> a8_criterion4_designC_folds.csv
+
+================================================================================
+A8 STEP 4: Criterion 5 — transaction cost threshold
+  expected_profit = 2 × edge × tick - (tick + $2.50 fees)
+  pass if expected_profit > 0
+================================================================================
+Cells with expected_profit > 0: 0/46
+Saved -> a8_criterion5_transaction_costs.csv
+
+================================================================================
+A8 STEP 5: Master classification (pre-reg Section 8)
+================================================================================
+Master findings saved -> master_findings_v4.csv (46 rows)
+
+================================================================================
+A8 STEP 6: Master findings v4 — summary report
+================================================================================
+
+CLASSIFICATION COUNTS
+--------------------------------------------------------------------------------
+  CONFIRMED: 0 cells
+  ROBUST_TO_TWO: 0 cells
+  DESIGN_A_ONLY: 0 cells
+  EXPLORATORY: 46 cells
+  NOT_SIGNIFICANT: 0 cells
+
+PER-TIER × CLASSIFICATION BREAKDOWN
+--------------------------------------------------------------------------------
+classification          EXPLORATORY
+tier                               
+T1_VERY_STRONG                    9
+T2_STRONG                         8
+T3_MODERATE                       9
+T4_WEAK_BUT_REPLICATED           11
+T5_NOISE_FLOOR                    9
+
+CRITERION 5 (TRANSACTION COSTS) ANALYSIS
+--------------------------------------------------------------------------------
+Cells with positive expected profit per trade: 0/46
+No cells exceed transaction costs at the 1-tick spread + $2.50 fees model.
+Top 5 cells by EV (closest to break-even):
+  zc/overnight             edge=+0.3609  EV=$-5.98/trade
+  zc/afternoon             edge=+0.3591  EV=$-6.02/trade
+  zc/full_session          edge=+0.3545  EV=$-6.14/trade
+  zc/morning               edge=+0.3399  EV=$-6.50/trade
+  zs/overnight             edge=+0.2730  EV=$-8.18/trade
+
+HEADLINE FINDING
+--------------------------------------------------------------------------------
+Across 46 (instrument, bucket) cells in 8 CME futures, all 46 show
+statistically significant predictive signal in Design A (criterion 1) by both
+parametric Bonferroni and shuffle-based tests, with 45/46 also showing
+5-of-6 holdout-block consistency (criterion 2). Cross-design replication
+under Designs B (random no-overlap blocks) and C (rolling-origin walk-
+forward) is strong: Spearman A↔B = +0.982, A↔C = +0.982, B↔C = +0.975
+on per-cell best edges. Tier-1 ZS/ZC overnight cells show the largest
+edges (median +0.21 to +0.36) and replicate within ±0.02 across designs.
+However, when transaction costs are layered in (1-tick spread + $2.50
+round-trip fees), 0/46 cells produce positive expected profit per
+trade — the stat-arb edges, while real, are too small to overcome HF costs.
+The final classification is: 0 CONFIRMED, 0 ROBUST_TO_TWO,
+0 DESIGN_A_ONLY, 46 EXPLORATORY, 0 NOT_SIGNIFICANT.
+
+POOLED vs ISOLATION SUMMARY
+--------------------------------------------------------------------------------
+On per-instrument best edge:
+  pooled wins by >0.005: 3/8 instruments (zc, zs, gc)
+  isolation wins by >0.005: 3/8 instruments (cl, he, es)
+  tie within ±0.005: 2/8 (le, nq)
+Pooling does NOT change any cell's classification (the per-cell
+comparison uses the cell's isolation result, not its instrument's pooled).
+
+ANOMALIES AND FLAGS
+--------------------------------------------------------------------------------
+  ES/europe_overnight: Design B edge +0.0712 vs A +0.1820 vs C +0.2070; range 0.1358 (largest among 46 cells).
+  NQ uniformly weak: median edge across 7 NQ buckets ranges 0.0109 to 0.0176.
+  All 3 designs naive_auc < 0.5: 45/46 cells (mean-reverting baseline).
+  Pooled DL OOMs: 20 runs FAILED (all GC; tree models fill those cells).
+
+3×3 SPEARMAN CORRELATION MATRIX (from synthesis, all 46 cells)
+--------------------------------------------------------------------------------
+               A          B          C
+    A    +1.0000    +0.9816    +0.9816
+    B    +0.9816    +1.0000    +0.9750
+    C    +0.9816    +0.9750    +1.0000
+
+TOTAL COMPUTE
+--------------------------------------------------------------------------------
+  Isolation A: 2,208 model fits (46 cells × 48 runs)
+  Isolation B: 2,208 model fits
+  Isolation C: 2,208 model fits
+  Pooled    : 3,840 model fits (8 inst × (48 A + 48 B + 384 C))
+  TOTAL     : 10,464 model fits
+  Raw MBO events processed: 6.83 billion across 8 instruments
+  Wall time: ~13-15 days across 2 PCs (PC1 + PC2)
