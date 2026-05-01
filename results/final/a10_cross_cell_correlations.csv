@@ -1,0 +1,7 @@
+x,y,n,spearman_rho,p_value
+edge_median,scnC_surplus_acc,46,0.8927,0.0
+mean_spread_ticks,scnC_surplus_acc,46,-0.4912,0.0005
+mean_daily_volume,scnC_surplus_acc,38,-0.8096,0.0
+ct_ratio,edge_median,46,-0.6507,0.0
+mean_5s_move_ticks,edge_median,46,-0.9619,0.0
+mean_top_depth,scnC_surplus_acc,46,0.5393,0.0001

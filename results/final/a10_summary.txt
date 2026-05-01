@@ -1,0 +1,112 @@
+================================================================================
+A10 TRADING SIMULATION — Bucket-stratified exploitability
+================================================================================
+46 cells across 8 instruments, 3 execution scenarios, 4 cost tiers.
+
+--------------------------------------------------------------------------------
+Q1. Predictability-exploitability gap
+--------------------------------------------------------------------------------
+  Cells with positive EV under Scenario A (full aggressor): 0/46
+  Cells with positive EV under Scenario B (passive/aggressive): 0/46
+  Cells with positive EV under Scenario C (full passive):   46/46
+
+  Mean break-even accuracy under Scenario A: 2.9096
+  Mean break-even accuracy under Scenario C: -0.6362
+  Mean actual accuracy: 0.6051
+  Mean surplus (Scenario C): +1.2413
+
+--------------------------------------------------------------------------------
+Q2. Variation by instrument and matching algorithm
+--------------------------------------------------------------------------------
+      n_cells  median_edge  median_scnC_surplus  median_scnC_ev  n_scnC_pos
+inst                                                                       
+cl          7       0.1083               0.7959          0.3964           7
+es          7       0.0382               0.2327          0.4861           7
+gc          7       0.0211               0.5389          1.0888           7
+he          4       0.0884               1.1331          0.4754           4
+le          4       0.0507               0.8030          0.6600           4
+nq          7       0.0130               0.1728          1.8587           7
+zc          5       0.3545               3.8793          0.0136           5
+zs          5       0.2608               1.6066          0.0915           5
+
+By matching algorithm:
+          n_cells  median_edge  median_scnC_surplus  n_scnC_pos
+matching                                                       
+FIFO           36       0.0330               0.5442          36
+K-Algo         10       0.2726               2.8476          10
+
+--------------------------------------------------------------------------------
+Q3. First exploitable cell by cost tier
+--------------------------------------------------------------------------------
+  retail: 0/46 cells profitable. Top 3 closest to break-even:
+    es/europe_overnight     acc=0.6820 be=1.4082 EV=$-15.5381
+    cl/midday               acc=0.5774 be=1.6773 EV=$-15.5954
+    cl/afternoon_close      acc=0.6197 be=2.2715 EV=$-15.6593
+
+  member: 0/46 cells profitable. Top 3 closest to break-even:
+    es/europe_overnight     acc=0.6820 be=1.2212 EV=$-11.5381
+    cl/midday               acc=0.5774 be=1.3952 EV=$-11.5954
+    cl/afternoon_close      acc=0.6197 be=1.8496 EV=$-11.6593
+
+  market_maker: 46/46 cells profitable.
+    nq/asia_overnight       acc=0.5176 be=-0.0988 EV=$+46.9703 surplus=+0.6164
+    nq/europe_overnight     acc=0.5118 be=0.0747 EV=$+44.4924 surplus=+0.4371
+    nq/full_session         acc=0.5149 be=0.1690 EV=$+43.2073 surplus=+0.3459
+    nq/open                 acc=0.5135 be=0.3281 EV=$+41.9742 surplus=+0.1854
+    nq/morning              acc=0.5111 be=0.3600 EV=$+38.1676 surplus=+0.1511
+    nq/afternoon_close      acc=0.5131 be=0.3144 EV=$+36.9434 surplus=+0.1987
+    nq/midday               acc=0.5109 be=0.3223 EV=$+36.0436 surplus=+0.1886
+    gc/asia_overnight       acc=0.5297 be=-0.2853 EV=$+29.6387 surplus=+0.8150
+    gc/afternoon_close      acc=0.5241 be=-0.3135 EV=$+29.1752 surplus=+0.8376
+    gc/full_session         acc=0.5248 be=-0.1551 EV=$+27.5521 surplus=+0.6799
+
+  colo_mm: 46/46 cells profitable.
+    nq/asia_overnight       acc=0.5176 be=-0.1002 EV=$+47.0703 surplus=+0.6177
+    nq/europe_overnight     acc=0.5118 be=0.0737 EV=$+44.5924 surplus=+0.4381
+    nq/full_session         acc=0.5149 be=0.1682 EV=$+43.3073 surplus=+0.3467
+    nq/open                 acc=0.5135 be=0.3276 EV=$+42.0742 surplus=+0.1859
+    nq/morning              acc=0.5111 be=0.3597 EV=$+38.2676 surplus=+0.1515
+    nq/afternoon_close      acc=0.5131 be=0.3139 EV=$+37.0434 surplus=+0.1992
+    nq/midday               acc=0.5109 be=0.3218 EV=$+36.1436 surplus=+0.1891
+    gc/asia_overnight       acc=0.5297 be=-0.2880 EV=$+29.7387 surplus=+0.8177
+    gc/afternoon_close      acc=0.5241 be=-0.3164 EV=$+29.2752 surplus=+0.8405
+    gc/full_session         acc=0.5248 be=-0.1576 EV=$+27.6521 surplus=+0.6824
+
+--------------------------------------------------------------------------------
+Q4. Signal vs microstructure correlations
+--------------------------------------------------------------------------------
+  edge_median            <-> scnC_surplus_acc       rho=+0.8927 (n=46, p=0.0000) ***
+  mean_spread_ticks      <-> scnC_surplus_acc       rho=-0.4912 (n=46, p=0.0005) ***
+  mean_daily_volume      <-> scnC_surplus_acc       rho=-0.8096 (n=38, p=0.0000) ***
+  ct_ratio               <-> edge_median            rho=-0.6507 (n=46, p=0.0000) ***
+  mean_5s_move_ticks     <-> edge_median            rho=-0.9619 (n=46, p=0.0000) ***
+  mean_top_depth         <-> scnC_surplus_acc       rho=+0.5393 (n=46, p=0.0001) ***
+
+--------------------------------------------------------------------------------
+Q5. K-Algorithm (ZC/ZS) vs FIFO under Scenario C
+--------------------------------------------------------------------------------
+  K-Algo (10 cells): mean fill rate = 0.0063
+    median scnC EV/attempt = $+0.0427
+    median scnC daily PnL  = $+1.77
+  FIFO   (36 cells): mean fill rate = 0.0500
+    median scnC EV/attempt = $+0.6451
+    median scnC daily PnL  = $+33.19
+
+  K-Algo's pro-rata penalty (1/depth): even though ZC/ZS have
+  the strongest signal, their pro-rata fills (1 contract / mean
+  top depth) reduce per-attempt EV vs FIFO instruments where the
+  whole 1-contract order can fill.
+
+--------------------------------------------------------------------------------
+TOP 10 CELLS by Scenario-C surplus accuracy
+--------------------------------------------------------------------------------
+  zc/overnight            edge=+0.3609 acc=0.8609 scnC_be=-9.8351 surplus=+10.6960 EV=$+0.0230/attempt (fill=0.0027, K-Algo)
+  zc/full_session         edge=+0.3545 acc=0.8545 scnC_be=-5.7402 surplus=+6.5947 EV=$+0.0175/attempt (fill=0.0020, K-Algo)
+  zc/afternoon            edge=+0.3590 acc=0.8590 scnC_be=-3.0202 surplus=+3.8793 EV=$+0.0081/attempt (fill=0.0010, K-Algo)
+  zs/overnight            edge=+0.2730 acc=0.7730 scnC_be=-3.0041 surplus=+3.7770 EV=$+0.1725/attempt (fill=0.0172, K-Algo)
+  zc/morning              edge=+0.3399 acc=0.8399 scnC_be=-2.1921 surplus=+3.0320 EV=$+0.0106/attempt (fill=0.0012, K-Algo)
+  zs/full_session         edge=+0.2608 acc=0.7608 scnC_be=-1.9024 surplus=+2.6632 EV=$+0.1320/attempt (fill=0.0131, K-Algo)
+  zc/open                 edge=+0.2722 acc=0.7722 scnC_be=-1.0288 surplus=+1.8010 EV=$+0.0136/attempt (fill=0.0015, K-Algo)
+  zs/afternoon            edge=+0.2610 acc=0.7610 scnC_be=-0.8457 surplus=+1.6066 EV=$+0.0625/attempt (fill=0.0065, K-Algo)
+  cl/asia_overnight       edge=+0.1565 acc=0.6565 scnC_be=-0.9204 surplus=+1.5770 EV=$+0.4449/attempt (fill=0.0500, FIFO)
+  he/afternoon            edge=+0.1092 acc=0.6092 scnC_be=-0.7892 surplus=+1.3985 EV=$+0.4502/attempt (fill=0.0500, FIFO)
