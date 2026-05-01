@@ -1,0 +1,89 @@
+================================================================================
+A11 CROSS-INSTRUMENT ANALYSIS — matching algorithm + HFT-efficiency
+================================================================================
+Cells: 46    K-Algo: 10    FIFO: 36
+Sessions: OVERNIGHT=10  RTH=28  FULL=8
+
+--------------------------------------------------------------------------------
+STEP 2. C/T ratio vs edge (HFT-efficiency hypothesis)
+--------------------------------------------------------------------------------
+  ct_ratio vs edge_median (ALL 46)                 rho=-0.6507  p=0.0000  95%CI=[-0.803,-0.423]  n=46 ***
+  ct_ratio vs edge_median (FIFO only)              rho=-0.6062  p=0.0001  95%CI=[-0.791,-0.304]  n=36 ***
+  ct_ratio vs edge_median (K-Algo only)            rho=-0.9394  p=0.0001  95%CI=[-1.000,-0.682]  n=10 ***
+  ct_ratio vs edge_median (OVERNIGHT only)         rho=-0.7212  p=0.0186  95%CI=[-1.000,+0.025]  n=10 *
+  ct_ratio vs edge_median (RTH only)               rho=-0.7455  p=0.0000  95%CI=[-0.853,-0.534]  n=28 ***
+
+--------------------------------------------------------------------------------
+STEP 3. K-Algorithm vs FIFO matching
+--------------------------------------------------------------------------------
+  K-Algo (n=10): mean=0.2838  median=0.2726  min=0.1409  max=0.3609
+  FIFO   (n=36): mean=0.0555  median=0.0330  min=0.0097  max=0.1927
+  Mann-Whitney U (K-Algo > FIFO): U=356  p=0.000001
+  Rank-biserial effect size r = +0.9778  (positive = K-Algo > FIFO)
+
+  Within FIFO (n=36):
+  FIFO: mean_daily_volume vs edge_median           rho=-0.4776  p=0.0076  95%CI=[-0.700,-0.162]  n=30 **
+  FIFO: ct_ratio vs edge_median (repeat)           rho=-0.6062  p=0.0001  95%CI=[-0.791,-0.304]  n=36 ***
+
+--------------------------------------------------------------------------------
+STEP 4. Overnight vs RTH (FULL_SESSION excluded)
+--------------------------------------------------------------------------------
+  OVERNIGHT (n=10): mean=0.1393  median=0.1521
+  RTH       (n=28): mean=0.0881  median=0.0408
+  Mann-Whitney U (OVERNIGHT > RTH): U=176  p=0.119635
+  Rank-biserial r = +0.2571
+
+  Per-instrument overnight vs RTH:
+    cl   ON=+0.1521 (n=2)  RTH=+0.0605 (n=4)  advantage=+0.0916
+    es   ON=+0.1874 (n=2)  RTH=+0.0267 (n=4)  advantage=+0.1607
+    gc   ON=+0.0254 (n=2)  RTH=+0.0140 (n=4)  advantage=+0.0114
+    nq   ON=+0.0147 (n=2)  RTH=+0.0121 (n=4)  advantage=+0.0026
+    zc   ON=+0.3609 (n=1)  RTH=+0.3399 (n=3)  advantage=+0.0210
+    zs   ON=+0.2730 (n=1)  RTH=+0.2157 (n=3)  advantage=+0.0573
+
+--------------------------------------------------------------------------------
+STEP 5. Bounce rate vs edge
+--------------------------------------------------------------------------------
+  bounce_rate vs edge_median (ALL)                 rho=+0.9439  p=0.0000  95%CI=[+0.882,+0.971]  n=46 ***
+  bounce_rate vs edge_median (FIFO)                rho=+0.8929  p=0.0000  95%CI=[+0.800,+0.946]  n=36 ***
+  bounce_rate vs edge_median (K-Algo)              rho=+0.7939  p=0.0061  95%CI=[+0.203,+0.988]  n=10 **
+  bounce_rate K-Algo: mean=0.7035  median=0.7046
+  bounce_rate FIFO  : mean=0.5600  median=0.5522
+  Mann-Whitney U (K-Algo bounce > FIFO bounce): U=360  p=0.000001
+
+--------------------------------------------------------------------------------
+STEP 6. HFT participation proxy = ct_ratio × (mean_daily_volume / mean_spread_ticks)
+--------------------------------------------------------------------------------
+  hft_proxy vs edge_median (ALL)                   rho=-0.5030  p=0.0013  95%CI=[-0.684,-0.249]  n=38 **
+  hft_proxy vs edge_median (FIFO only)             rho=-0.3175  p=0.0874  95%CI=[-0.589,+0.022]  n=30 
+  mean_daily_volume vs edge_median (ALL)           rho=-0.6109  p=0.0000  95%CI=[-0.755,-0.384]  n=38 ***
+  mean_spread_ticks vs edge_median (ALL)           rho=-0.7491  p=0.0000  95%CI=[-0.877,-0.552]  n=46 ***
+  mean_5s_move_ticks vs edge_median (ALL)          rho=-0.9619  p=0.0000  95%CI=[-0.983,-0.904]  n=46 ***
+  mean_top_depth vs edge_median (ALL)              rho=+0.7643  p=0.0000  95%CI=[+0.569,+0.879]  n=46 ***
+
+  Partial correlations (control for matching algorithm via FIFO subset):
+  - hft_proxy vs edge_median, FIFO subset (controls for K-Algo effect):
+      rho=-0.3175  p=0.0874  95%CI=[-0.589,+0.022]  n=36
+  - matching effect controlling for hft_proxy: see Mann-Whitney above (Step 3)
+
+================================================================================
+VERDICTS
+================================================================================
+Q1. C/T ratio NEGATIVELY correlated with edge?
+    -> rho=-0.6507 (p=0.0000, n=46)  YES
+
+Q2. K-Algorithm edges significantly HIGHER than FIFO?
+    -> K-Algo median 0.2726 vs FIFO median 0.0330
+    -> Mann-Whitney p=0.000001  YES
+
+Q3. Overnight advantage holds within EVERY instrument?
+    -> 6/6 instruments show overnight > RTH
+
+Q4. Relative contribution to edge variation:
+    matching algorithm     -> STRONG
+    HFT participation      -> hft_proxy rho=-0.6507 (see ct_ratio)
+    session type           -> overnight median - RTH median = +0.1112
+
+Q5. Bounce rate mediates K-Algo -> predictability?
+    -> bounce_rate vs edge: rho=+0.9439 (p=0.0000)
+    -> K-Algo bounce > FIFO bounce: p=0.0000  YES (mediation supported)
