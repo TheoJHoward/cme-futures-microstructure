@@ -1,0 +1,94 @@
+================================================================================
+A9 LEAKAGE TAXONOMY RE-VERIFICATION — Per-bucket L3 ablation summary
+================================================================================
+Cells analyzed: 17 (T1_VERY_STRONG + T2_STRONG)
+Total ablation runs: 565
+
+--------------------------------------------------------------------------------
+Q1. Is the signal concentrated in a single feature or distributed?
+--------------------------------------------------------------------------------
+  Cells with any single feature >50% of signal (DOMINATION FLAG): 0/17
+  Cells with any single feature >5% of signal:                    0/17
+  Median 'max single-feature impact' across cells: 0.66%
+  Max  'max single-feature impact' across cells: 2.16% (cell: es/europe_overnight)
+
+VERDICT: Signal is DISTRIBUTED. No single feature carries >5% of signal in any cell.
+
+--------------------------------------------------------------------------------
+Q2. Do any features with theoretical lookahead risk carry significant signal?
+    (lookahead-risk set: ['mid_return_10s', 'mid_return_1s', 'mid_return_300s', 'mid_return_30s', 'mid_return_5s', 'mid_return_60s', 'vwap_distance'])
+--------------------------------------------------------------------------------
+  Per-feature max impact across all cells:
+    mid_return_10s         max= +0.59%  mean= +0.06%
+    mid_return_1s          max= +0.19%  mean= -0.00%
+    mid_return_300s        max= +0.39%  mean= -0.08%
+    mid_return_30s         max= +1.65%  mean= +0.18%
+    mid_return_5s          max= +0.30%  mean= -0.06%
+    mid_return_60s         max= +0.16%  mean= -0.04%
+    vwap_distance          max= +1.75%  mean= +0.53%
+  Risky-feature ablations with >5% of signal: 0/101
+  VERDICT: NO leakage flags. All lookahead-risk features carry <5% of signal individually.
+           Causal lag (shift(1)) on these features is functioning correctly.
+
+--------------------------------------------------------------------------------
+Q3. Does feature importance differ between overnight and RTH cells?
+--------------------------------------------------------------------------------
+  Top 5 features by mean % impact in overnight cells:
+    net_delta_1s              mean impact = +0.780%
+    vwap_distance             mean impact = +0.588%
+    l1_imbalance              mean impact = +0.345%
+    spread_ticks              mean impact = +0.210%
+    sell_volume_10s           mean impact = +0.195%
+
+  Top 5 features by mean % impact in RTH cells:
+    net_delta_1s              mean impact = +0.642%
+    vwap_distance             mean impact = +0.514%
+    mid_return_30s            mean impact = +0.356%
+    l1_imbalance              mean impact = +0.279%
+    ask_size_1                mean impact = +0.111%
+
+  Top 5 features by mean % impact in full_session cells:
+    vwap_distance             mean impact = +0.457%
+    net_delta_1s              mean impact = +0.430%
+    l1_imbalance              mean impact = +0.240%
+    ask_size_1                mean impact = +0.090%
+    mid_return_300s           mean impact = +0.077%
+
+--------------------------------------------------------------------------------
+Q4. Does feature importance differ between K-Algorithm (ZC/ZS) and FIFO?
+--------------------------------------------------------------------------------
+  Top 5 features by mean % impact in K-Algo (pro-rata) cells:
+    net_delta_1s              mean impact = +0.677%
+    vwap_distance             mean impact = +0.425%
+    l1_imbalance              mean impact = +0.241%
+    net_delta_30s             mean impact = +0.082%
+    spread_ticks              mean impact = +0.080%
+
+  Top 5 features by mean % impact in FIFO cells:
+    vwap_distance             mean impact = +0.680%
+    net_delta_1s              mean impact = +0.620%
+    l1_imbalance              mean impact = +0.373%
+    mid_return_30s            mean impact = +0.304%
+    ask_size_1                mean impact = +0.239%
+
+--------------------------------------------------------------------------------
+PER-CELL SUMMARY (sorted by edge desc)
+--------------------------------------------------------------------------------
+inst  bucket             arch        h fset      edge top_feat                  top%
+zc    overnight          XGBoost    10 Full   +0.3708 l1_imbalance             +0.27%
+zc    full_session       XGBoost     5 Full   +0.3569 vwap_distance            +0.37%
+zc    afternoon          XGBoost     5 Full   +0.3534 net_delta_1s             +0.83%
+zc    morning            XGBoost     5 BFree  +0.3331 net_delta_1s             +0.65%
+zs    overnight          LightGBM    5 Full   +0.2811 spread_ticks             +0.39%
+zc    open               XGBoost     5 BFree  +0.2793 net_delta_1s             +0.72%
+zs    afternoon          XGBoost     5 Full   +0.2630 net_delta_1s             +1.05%
+zs    full_session       XGBoost     5 Full   +0.2528 net_delta_1s             +0.42%
+zs    morning            XGBoost     5 BFree  +0.2132 net_delta_1s             +0.75%
+cl    asia_overnight     XGBoost     5 Full   +0.1704 minutes_since_open       +0.47%
+zs    open               XGBoost     5 Full   +0.1382 net_delta_1s             +1.86%
+es    asia_overnight     XGBoost     5 Full   +0.1379 net_delta_1s             +1.82%
+cl    afternoon_close    XGBoost     5 Full   +0.1342 net_delta_5s             +0.17%
+cl    full_session       XGBoost     5 Full   +0.1055 vwap_distance            +0.59%
+he    afternoon          XGBoost     5 Full   +0.0958 mid_return_30s           +1.65%
+cl    europe_overnight   XGBoost     5 Full   +0.0945 vwap_distance            +0.66%
+es    europe_overnight   XGBoost     5 Full   +0.0732 net_delta_1s             +2.16%
