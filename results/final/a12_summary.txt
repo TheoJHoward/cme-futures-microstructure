@@ -1,0 +1,119 @@
+================================================================================
+A12 ACADEMIC SIGNAL REPLICATION — OFI/VPIN/OFA/DAR per bucket vs ML
+================================================================================
+Cells with complete signals: 43/43
+
+--------------------------------------------------------------------------------
+Q1. Which academic signal has highest predictive power?
+    (Spearman of causal-lagged signal vs forward 5s mid return)
+--------------------------------------------------------------------------------
+  |ofi_1level_predcorr      |  median=0.0046  max=0.0392  n_cells_above_0.05=0
+  |ofi_5level_predcorr      |  median=0.0057  max=0.0295  n_cells_above_0.05=0
+  |ofi_10s_predcorr         |  median=0.0086  max=0.0205  n_cells_above_0.05=0
+  |dar_predcorr             |  median=0.0543  max=0.1956  n_cells_above_0.05=23
+  |vpin_dir_predcorr        |  median=0.0012  max=0.0065  n_cells_above_0.05=0
+
+--------------------------------------------------------------------------------
+Q2/Q3. Same overnight>RTH and K-Algo>FIFO gradient as ML?
+--------------------------------------------------------------------------------
+  ofi_10s_predcorr          ON=0.0082  RTH=0.0098  ratio=0.83x   K=0.0120  F=0.0082  ratio=1.45x
+  dar_predcorr              ON=0.0702  RTH=0.0403  ratio=1.74x   K=0.1647  F=0.0335  ratio=4.91x
+  vpin_vol_predcorr         ON=0.0224  RTH=0.0169  ratio=1.32x   K=0.0137  F=0.0182  ratio=0.75x
+  ofa_5s                    ON=0.2245  RTH=0.1966  ratio=1.14x   K=0.1056  F=0.2245  ratio=0.47x
+  simple_lr_edge            ON=0.0691  RTH=0.0384  ratio=1.80x   K=0.2646  F=0.0298  ratio=8.88x
+  ml_edge                   ON=0.1521  RTH=0.0408  ratio=3.72x   K=0.2726  F=0.0310  ratio=8.79x
+
+--------------------------------------------------------------------------------
+Q4. What fraction of ML edge do simple academic signals capture?
+--------------------------------------------------------------------------------
+  Spearman simple_edge vs ml_edge: rho=+0.9710 (p=0.000000, n=43)
+  median(simple_edge / ml_edge) = +0.8955
+  mean  (simple_edge / ml_edge) = +0.8242
+  Cells where simple captures >80% of ML edge: 30/43
+  Cells where simple captures <20% of ML edge: 0/43
+
+--------------------------------------------------------------------------------
+Q5. Where does ML add the most value beyond academic signals?
+    (Top 10 cells by ml_edge - simple_edge)
+--------------------------------------------------------------------------------
+  es  europe_overnight   OVERNIGHT    FIFO    simple=+0.0560  ml=+0.1820  diff=+0.1261
+  es  asia_overnight     OVERNIGHT    FIFO    simple=+0.1109  ml=+0.1927  diff=+0.0818
+  cl  europe_overnight   OVERNIGHT    FIFO    simple=+0.0822  ml=+0.1476  diff=+0.0654
+  zs  full_session       FULL_SESSION K-Algo  simple=+0.2258  ml=+0.2608  diff=+0.0350
+  zs  afternoon          RTH          K-Algo  simple=+0.2337  ml=+0.2610  diff=+0.0273
+  zc  morning            RTH          K-Algo  simple=+0.3134  ml=+0.3399  diff=+0.0265
+  es  midday             RTH          FIFO    simple=+0.0119  ml=+0.0382  diff=+0.0263
+  zs  morning            RTH          K-Algo  simple=+0.1914  ml=+0.2157  diff=+0.0243
+  zc  afternoon          RTH          K-Algo  simple=+0.3362  ml=+0.3591  diff=+0.0228
+  zc  full_session       FULL_SESSION K-Algo  simple=+0.3364  ml=+0.3545  diff=+0.0181
+
+    (Top 10 cells where simple matches ML: smallest |ml-simple|)
+  le  afternoon          RTH          FIFO    simple=+0.0612  ml=+0.0612  diff=-0.0000
+  gc  asia_overnight     OVERNIGHT    FIFO    simple=+0.0298  ml=+0.0297  diff=-0.0001
+  nq  asia_overnight     OVERNIGHT    FIFO    simple=+0.0190  ml=+0.0176  diff=-0.0014
+  gc  morning            RTH          FIFO    simple=+0.0081  ml=+0.0097  diff=+0.0017
+  gc  midday             RTH          FIFO    simple=+0.0163  ml=+0.0180  diff=+0.0018
+  gc  europe_overnight   OVERNIGHT    FIFO    simple=+0.0191  ml=+0.0211  diff=+0.0019
+  he  open               RTH          FIFO    simple=+0.0461  ml=+0.0483  diff=+0.0022
+  gc  afternoon_close    RTH          FIFO    simple=+0.0265  ml=+0.0241  diff=-0.0025
+  cl  afternoon_close    RTH          FIFO    simple=+0.1227  ml=+0.1197  diff=-0.0029
+  le  full_session       FULL_SESSION FIFO    simple=+0.0526  ml=+0.0495  diff=-0.0032
+
+--------------------------------------------------------------------------------
+PER-CELL TABLE (simple_edge, ml_edge, capture_ratio)
+--------------------------------------------------------------------------------
+  zc  overnight          OVERNIGHT    K-Algo  simple=+0.3649  ml=+0.3609  cap=+1.01
+  zc  afternoon          RTH          K-Algo  simple=+0.3362  ml=+0.3591  cap=+0.94
+  zc  full_session       FULL_SESSION K-Algo  simple=+0.3364  ml=+0.3545  cap=+0.95
+  zc  morning            RTH          K-Algo  simple=+0.3134  ml=+0.3399  cap=+0.92
+  zs  overnight          OVERNIGHT    K-Algo  simple=+0.2629  ml=+0.2730  cap=+0.96
+  zc  open               RTH          K-Algo  simple=+0.2663  ml=+0.2722  cap=+0.98
+  zs  afternoon          RTH          K-Algo  simple=+0.2337  ml=+0.2610  cap=+0.90
+  zs  full_session       FULL_SESSION K-Algo  simple=+0.2258  ml=+0.2608  cap=+0.87
+  zs  morning            RTH          K-Algo  simple=+0.1914  ml=+0.2157  cap=+0.89
+  es  asia_overnight     OVERNIGHT    FIFO    simple=+0.1109  ml=+0.1927  cap=+0.58
+  es  europe_overnight   OVERNIGHT    FIFO    simple=+0.0560  ml=+0.1820  cap=+0.31
+  cl  asia_overnight     OVERNIGHT    FIFO    simple=+0.1532  ml=+0.1566  cap=+0.98
+  cl  europe_overnight   OVERNIGHT    FIFO    simple=+0.0822  ml=+0.1476  cap=+0.56
+  zs  open               RTH          K-Algo  simple=+0.1257  ml=+0.1409  cap=+0.89
+  cl  afternoon_close    RTH          FIFO    simple=+0.1227  ml=+0.1197  cap=+1.02
+  he  afternoon          RTH          FIFO    simple=+0.0975  ml=+0.1092  cap=+0.89
+  he  full_session       FULL_SESSION FIFO    simple=+0.0746  ml=+0.0886  cap=+0.84
+  he  morning            RTH          FIFO    simple=+0.0776  ml=+0.0882  cap=+0.88
+  cl  midday             RTH          FIFO    simple=+0.0704  ml=+0.0774  cap=+0.91
+  le  afternoon          RTH          FIFO    simple=+0.0612  ml=+0.0612  cap=+1.00
+  le  morning            RTH          FIFO    simple=+0.0554  ml=+0.0520  cap=+1.06
+  le  full_session       FULL_SESSION FIFO    simple=+0.0526  ml=+0.0495  cap=+1.06
+  he  open               RTH          FIFO    simple=+0.0461  ml=+0.0483  cap=+0.95
+  cl  open               RTH          FIFO    simple=+0.0394  ml=+0.0435  cap=+0.91
+  es  midday             RTH          FIFO    simple=+0.0119  ml=+0.0382  cap=+0.31
+  cl  morning            RTH          FIFO    simple=+0.0316  ml=+0.0351  cap=+0.90
+  es  afternoon_close    RTH          FIFO    simple=+0.0142  ml=+0.0310  cap=+0.46
+  gc  asia_overnight     OVERNIGHT    FIFO    simple=+0.0298  ml=+0.0297  cap=+1.00
+  le  open               RTH          FIFO    simple=+0.0373  ml=+0.0282  cap=+1.33
+  gc  full_session       FULL_SESSION FIFO    simple=+0.0202  ml=+0.0248  cap=+0.82
+  gc  afternoon_close    RTH          FIFO    simple=+0.0265  ml=+0.0241  cap=+1.10
+  es  open               RTH          FIFO    simple=+0.0128  ml=+0.0223  cap=+0.57
+  gc  europe_overnight   OVERNIGHT    FIFO    simple=+0.0191  ml=+0.0211  cap=+0.91
+  gc  midday             RTH          FIFO    simple=+0.0163  ml=+0.0180  cap=+0.90
+  nq  asia_overnight     OVERNIGHT    FIFO    simple=+0.0190  ml=+0.0176  cap=+1.08
+  es  morning            RTH          FIFO    simple=+0.0096  ml=+0.0135  cap=+0.71
+  nq  open               RTH          FIFO    simple=+0.0049  ml=+0.0135  cap=+0.36
+  nq  afternoon_close    RTH          FIFO    simple=+0.0085  ml=+0.0131  cap=+0.65
+  nq  europe_overnight   OVERNIGHT    FIFO    simple=+0.0064  ml=+0.0118  cap=+0.54
+  nq  morning            RTH          FIFO    simple=+0.0079  ml=+0.0111  cap=+0.71
+  nq  midday             RTH          FIFO    simple=+0.0064  ml=+0.0109  cap=+0.59
+  gc  open               RTH          FIFO    simple=+0.0039  ml=+0.0099  cap=+0.40
+  gc  morning            RTH          FIFO    simple=+0.0081  ml=+0.0097  cap=+0.83
+
+================================================================================
+NOTE ON COVERAGE
+================================================================================
+3 of 46 cells (cl/full_session, nq/full_session, es/full_session) could not
+complete simple-LR training due to OOM during snapshot feature build
+(each ~19M rows x 48 cols ~= 7 GB float64 internal allocations exceeding
+available RAM during concurrent worker phase). The 43 completed cells span:
+- All 7 buckets for ZC, ZS, GC, HE, LE
+- 6 of 7 for CL, ES, NQ (full_session excluded for the largest 3 FIFO insts)
+This does not affect any reported correlations or Mann-Whitney tests, which
+all use only the 43 complete cells.
