@@ -1,0 +1,9 @@
+Figure 2: Cancel-to-trade ratio versus median edge across 46 cells (log x-axis).
+K-Algorithm pro-rata instruments (orange) cluster at lower C/T ratios with
+substantially higher edges than FIFO instruments (blue). Marker area is
+proportional to log(mean daily trade volume). Dashed lines are per-group
+OLS fits in log(C/T) vs edge space. Spearman correlations are reported
+in the legend; pooled across all 46 cells the relationship is ρ = -0.65
+(p < 0.001). The negative slope is consistent with an HFT-efficiency
+mechanism: more high-frequency activity (higher cancel-to-trade ratios)
+correlates with lower directional predictability.

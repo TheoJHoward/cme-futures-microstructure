@@ -1,0 +1,14 @@
+Figure 5: Distribution of real test AUCs (orange, right axis, n = 46 — the
+best architecture per cell under Design A) versus shuffle-mean test AUCs
+(gray, left axis, n = 1656 across 46 cells × 3 tree
+architectures × 4 horizons × 2 feature sets — DL architectures (LSTM /
+CNN / Transformer) skipped shuffle baselines for compute cost; all 1,656
+included rows have convergence_status = CONVERGED). Each shuffle is a
+5-seed label-permutation average at the same architecture / horizon /
+feature-set as the real fit. The two distributions use independent y-axes
+because the shuffle bin counts (~1,200 at the 0.50 mode) dwarf the
+46-point real distribution. The dashed line marks the 0.50 random
+baseline; the dotted red line marks the empirical Bonferroni-adjusted
+(α/46) percentile of the shuffle distribution (0.663).
+13 of 46 cells exceed this threshold, supporting the conclusion
+that observed predictability is not a multiple-comparisons artifact.

@@ -1,0 +1,9 @@
+Source: MASTER_FINDINGS/v4/A3_bucket_stats_v2.csv (bounce_rate) joined to
+        results/final/a7_three_design_synthesis.csv (edge_median) on
+        (inst, bucket).
+Generated: 2026-05-03
+Data points: 46 of 46.
+Columns used: inst, bucket, bounce_rate, edge_median.
+Color: K-Algorithm if inst in {zc, zs}, else FIFO.
+Annotations: ZC/overnight, ZS/overnight.
+OLS slope: +1.4886; intercept: -0.7749; Pearson r: +0.9415; Spearman rho: +0.9439; p (Spearman): 8.57e-23.

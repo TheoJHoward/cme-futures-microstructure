@@ -1,0 +1,12 @@
+Figure 3: Top 10 cells by ML-vs-simple edge gap. The simple model is a
+4-feature logistic regression using lagged OFI (10-second sum), VPIN,
+5-second signed-flow, and DAR (Depth Asymmetry Ratio). The best ML model
+is the cell-specific best architecture (LightGBM / XGBoost / Transformer
+/ LSTM / CNN / LogReg) selected on Design A held-out test AUC. Numbers
+to the right of each ML bar give the absolute edge gap. ES and CL
+overnight buckets show the largest gaps (0.13–0.06 edge units), suggesting
+that non-linear interactions matter most for high-volume FIFO overnight
+cells. Across all 43 cells with complete signals the Spearman correlation
+between simple and ML edges is ρ = +0.97 (p < 1e-15); the median capture
+ratio is 89.5%. (3 cells — cl/full_session, nq/full_session, es/full_session
+— were excluded due to memory limits during signal computation.)

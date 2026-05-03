@@ -1,0 +1,14 @@
+Figure 6: Expected value per round trip across four cost tiers, derived for each
+of 46 cells. EV = (2 × accuracy − 1) × half_spread − 2 × cost_per_side
+± spread_treatment, where the sign is negative for retail/member tiers
+(crossing the spread) and positive for market-maker / colocation-MM tiers
+(earning the spread). Per-side costs: retail $2.50, member $0.50,
+market-maker $0.10, colocation-MM $0.05. Tick-dollar values: ES/NQ
+were corrected per the user's prior note (ES = $12.50, NQ = $5.00);
+all others use canonical CME values. The y-axis is symmetric log
+(linear within ±$1, log-scale outside) to compress the wide cross-cell
+range. Thin lines are individual cells colored by 5-design tier
+classification; thick lines are per-tier medians. The sharp transition
+from negative to positive EV at the market-maker boundary illustrates
+that exploitability of these cells requires earning rather than paying
+the bid-ask spread.

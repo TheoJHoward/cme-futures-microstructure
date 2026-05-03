@@ -1,0 +1,9 @@
+Figure 1: Median edge-over-chance across 46 instrument-session cells, computed as
+the median of best-architecture test AUC minus 0.50 across three independent
+holdout designs (A: stratified random blocks, B: alternative random blocks,
+C: rolling-origin walk-forward). Rows are sorted by instrument-level median edge
+(descending). The heavy horizontal line separates K-Algorithm pro-rata
+instruments (ZC, ZS) from FIFO instruments. Gray hatched cells indicate buckets
+that do not apply to the instrument under its session schema. The K-Algorithm
+cluster (top two rows) shows uniformly strong predictability (edge > 0.20),
+while NQ (bottom row) shows near-zero predictability across all sessions.

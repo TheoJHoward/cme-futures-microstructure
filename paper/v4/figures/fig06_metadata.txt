@@ -1,0 +1,17 @@
+Source: results/final/a7_three_design_synthesis.csv (edge_median, tier),
+        results/final/a10_trading_simulation.csv (mean_spread_ticks),
+        MASTER_FINDINGS/v4/A3_bucket_stats_v2.csv (mean_spread, fallback).
+Generated: 2026-05-03
+Data points: 46 cells x 4 tiers = 184 EV values plotted.
+Columns used: inst, bucket, edge_median, tier, mean_spread_ticks (a10),
+              mean_spread (A3, fallback when a10 missing).
+Tick dollars used: {'es': 12.5, 'nq': 5.0, 'cl': 10.0, 'gc': 10.0, 'zc': 12.5, 'zs': 12.5, 'he': 10.0, 'le': 10.0}
+Cost tiers: [('Retail', 2.5, 'pay'), ('Member', 0.5, 'pay'), ('MM', 0.1, 'earn'), ('Coloc MM', 0.05, 'earn')]
+Formula:
+  accuracy = 0.50 + edge_median
+  half_spread = spread_ticks * tick_dollar * 0.5
+  edge_value = (2*accuracy - 1) * half_spread
+  spread_treatment = (-1 if 'pay' else +1) * spread_ticks * tick_dollar
+  EV = edge_value - 2*cost_per_side + spread_treatment
+Y-axis: symlog, linthresh=1.0.
+Spread treatment: 'pay' for retail/member, 'earn' for MM/coloc.

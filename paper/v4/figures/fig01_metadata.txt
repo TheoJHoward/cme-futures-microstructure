@@ -1,0 +1,10 @@
+Source: results/final/a7_three_design_synthesis.csv (46 rows)
+Generated: 2026-05-03
+Data points: 46 cells; 8 instruments x 9 possible buckets = 72 grid positions;
+             46 valid + 26 N/A (gray hatched).
+Columns used: inst, bucket, edge_median.
+Sort: K-Algo instruments first, then FIFO; within each group sorted by
+      instrument-level median edge descending.
+Bucket order: ['asia_overnight', 'europe_overnight', 'overnight', 'open', 'morning', 'midday', 'afternoon', 'afternoon_close', 'full_session']
+Color scale: viridis, [0.00, 0.40].
+Transformations: none (edge_median taken directly from synthesis CSV).

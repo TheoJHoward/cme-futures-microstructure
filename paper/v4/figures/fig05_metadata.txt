@@ -1,0 +1,14 @@
+Source: results/final/a7_three_design_synthesis.csv (test_auc_A; 46 cells)
+        and results/designA/a4_master_designA.csv (shuffle_mean; 2208 rows
+        all CONVERGED).
+Generated: 2026-05-03
+Data points: real n=46, shuffle n=1656 (DL archs LSTM/CNN/Transformer
+   excluded because they did not run shuffle baselines: 552 rows have
+   shuffle_mean=NaN; 1,656 = 46 cells x 3 tree archs x 4 horizons x 2 fsets).
+Tree archs (3): LightGBM, XGBoost, LogReg.
+Horizons (4): [np.int64(5), np.int64(10), np.int64(30), np.int64(60)]. Feature sets (2): ['BFree', 'Full'].
+Real-AUC column: test_auc_A from synthesis CSV.
+Shuffle column: shuffle_mean (per-run 5-seed average) from a4_master_designA.
+Bonferroni threshold computed empirically as the (1 - 0.05/46) percentile
+   of the shuffle_mean distribution: 0.6632.
+Bins: 50 uniform bins on [0.45, 0.90].

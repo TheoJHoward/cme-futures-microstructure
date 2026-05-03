@@ -1,0 +1,10 @@
+Figure 4: Bounce rate (probability that the mid-price direction reverses at the
+next 1-second snapshot) versus median edge across 46 cells. K-Algorithm
+pro-rata cells (orange) cluster at higher bounce rates (mean 0.70) and
+substantially higher edges than FIFO cells (blue, mean bounce 0.56).
+The dashed line is the overall OLS fit; Spearman ρ = +0.94
+(p < 0.001, n = 46). High bounce rates indicate
+mean-reverting microstructure that ML and academic signals can both
+exploit. The K-Algorithm pro-rata mechanism — which incentivizes resting
+liquidity — appears to mediate the matching algorithm → predictability
+relationship via elevated bounce rates.

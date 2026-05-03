@@ -1,0 +1,7 @@
+Source: results/final/a12_signals_vs_ml.csv (43 rows; 3 full_session OOM
+        exclusions documented in a12_summary.txt).
+Generated: 2026-05-03
+Data points: 10 cells (top 10 by ml_edge - simple_lr_edge).
+Columns used: inst, bucket, simple_lr_edge, ml_edge.
+Sort: descending by gap (largest gap shown on top after ::-1 flip).
+Top-10 selection criterion: nlargest(10, 'gap') where gap = ml_edge - simple_lr_edge.

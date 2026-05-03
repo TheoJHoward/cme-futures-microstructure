@@ -1,0 +1,10 @@
+Source: results/final/a10_trading_simulation.csv (ct_ratio, mean_daily_volume,
+        matching) joined to results/final/a7_three_design_synthesis.csv
+        (edge_median) on (inst, bucket).
+Generated: 2026-05-03
+Data points: 46 of 46 (any NaN in ct_ratio or edge_median dropped).
+Columns used: inst, bucket, matching, ct_ratio, mean_daily_volume, edge_median.
+X-scale: log10. Marker area: 40 + 25*log10(mean_daily_volume).
+Annotations: max C/T cell, min C/T cell, max edge cell, NQ/asia_overnight.
+Regression: per-matching-group OLS in log10(ct_ratio) space.
+Spearman correlations: {label: rho/p}: K-Algo: ρ=-0.939, FIFO: ρ=-0.606
