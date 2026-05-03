@@ -1,0 +1,52 @@
+# Table IA.1b: Cross-Design Consistency (46 cells)
+
+Per-cell edge under each of three independent designs, the spread (range) across designs, and the count of holdout blocks/folds in which edge > 0. blocks_pass_A and blocks_pass_B are out of 6 stratified blocks; folds_pass_C is out of 8 walk-forward folds. Sorted by median edge descending.
+
+| inst | bucket | edge_A | edge_B | edge_C | range | blocks_pass_A | blocks_pass_B | folds_pass_C |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| zc | overnight | 0.3729 | 0.3609 | 0.3529 | 0.0199 | 6 | 6 | 6 |
+| zc | afternoon | 0.3557 | 0.3591 | 0.3609 | 0.0052 | 6 | 6 | 6 |
+| zc | full_session | 0.3579 | 0.3545 | 0.3498 | 0.0081 | 6 | 6 | 6 |
+| zc | morning | 0.3347 | 0.3456 | 0.3399 | 0.0109 | 6 | 6 | 6 |
+| zs | overnight | 0.2871 | 0.2598 | 0.2730 | 0.0273 | 6 | 6 | 6 |
+| zc | open | 0.2853 | 0.2656 | 0.2722 | 0.0197 | 6 | 6 | 6 |
+| zs | afternoon | 0.2610 | 0.2425 | 0.2691 | 0.0266 | 6 | 6 | 6 |
+| zs | full_session | 0.2711 | 0.2312 | 0.2608 | 0.0399 | 6 | 6 | 6 |
+| zs | morning | 0.2157 | 0.2086 | 0.2220 | 0.0134 | 6 | 6 | 6 |
+| es | asia_overnight | 0.1927 | 0.1829 | 0.1963 | 0.0134 | 6 | 6 | 6 |
+| es | europe_overnight | 0.1820 | 0.0712 | 0.2070 | 0.1358 | 6 | 6 | 6 |
+| cl | asia_overnight | 0.1745 | 0.1450 | 0.1566 | 0.0294 | 6 | 6 | 6 |
+| cl | europe_overnight | 0.1750 | 0.1476 | 0.1235 | 0.0515 | 6 | 6 | 6 |
+| zs | open | 0.1409 | 0.1324 | 0.1435 | 0.0111 | 6 | 6 | 6 |
+| cl | afternoon_close | 0.1409 | 0.0992 | 0.1197 | 0.0418 | 6 | 6 | 6 |
+| he | afternoon | 0.1092 | 0.0946 | 0.1093 | 0.0147 | 6 | 6 | 6 |
+| cl | full_session | 0.1083 | 0.0916 | 0.1236 | 0.0320 | 6 | 6 | 6 |
+| he | full_session | 0.0910 | 0.0857 | 0.0886 | 0.0053 | 6 | 6 | 6 |
+| he | morning | 0.0907 | 0.0752 | 0.0882 | 0.0155 | 6 | 6 | 6 |
+| cl | midday | 0.0818 | 0.0591 | 0.0774 | 0.0227 | 6 | 6 | 6 |
+| es | full_session | 0.0740 | 0.0693 | 0.0843 | 0.0150 | 6 | 6 | 6 |
+| le | afternoon | 0.0696 | 0.0612 | 0.0583 | 0.0113 | 6 | 6 | 6 |
+| le | morning | 0.0613 | 0.0520 | 0.0496 | 0.0116 | 6 | 6 | 6 |
+| le | full_session | 0.0614 | 0.0471 | 0.0495 | 0.0143 | 6 | 6 | 6 |
+| he | open | 0.0483 | 0.0470 | 0.0490 | 0.0020 | 6 | 6 | 6 |
+| cl | open | 0.0470 | 0.0303 | 0.0435 | 0.0168 | 6 | 6 | 6 |
+| es | midday | 0.0382 | 0.0388 | 0.0180 | 0.0208 | 6 | 6 | 6 |
+| cl | morning | 0.0365 | 0.0291 | 0.0351 | 0.0074 | 6 | 6 | 6 |
+| es | afternoon_close | 0.0310 | 0.0439 | 0.0210 | 0.0228 | 6 | 6 | 6 |
+| gc | asia_overnight | 0.0356 | 0.0297 | 0.0278 | 0.0078 | 6 | 6 | 6 |
+| le | open | 0.0398 | 0.0282 | 0.0268 | 0.0130 | 6 | 6 | 6 |
+| gc | full_session | 0.0265 | 0.0248 | 0.0214 | 0.0052 | 6 | 6 | 6 |
+| gc | afternoon_close | 0.0216 | 0.0288 | 0.0241 | 0.0072 | 6 | 6 | 6 |
+| es | open | 0.0223 | 0.0227 | 0.0188 | 0.0039 | 6 | 6 | 6 |
+| gc | europe_overnight | 0.0245 | 0.0182 | 0.0211 | 0.0063 | 6 | 6 | 6 |
+| gc | midday | 0.0180 | 0.0162 | 0.0181 | 0.0019 | 6 | 6 | 6 |
+| nq | asia_overnight | 0.0235 | 0.0176 | 0.0175 | 0.0060 | 6 | 6 | 6 |
+| nq | full_session | 0.0168 | 0.0149 | 0.0133 | 0.0035 | 6 | 6 | 6 |
+| es | morning | 0.0184 | 0.0135 | 0.0095 | 0.0089 | 6 | 6 | 6 |
+| nq | open | 0.0137 | 0.0135 | 0.0081 | 0.0056 | 6 | 6 | 6 |
+| nq | afternoon_close | 0.0131 | 0.0208 | 0.0127 | 0.0081 | 6 | 6 | 6 |
+| nq | europe_overnight | 0.0119 | 0.0118 | 0.0104 | 0.0015 | 6 | 6 | 6 |
+| nq | morning | 0.0155 | 0.0111 | 0.0072 | 0.0084 | 5 | 4 | 6 |
+| nq | midday | 0.0117 | 0.0109 | 0.0097 | 0.0020 | 6 | 6 | 6 |
+| gc | open | 0.0099 | 0.0140 | 0.0059 | 0.0080 | 6 | 6 | 6 |
+| gc | morning | 0.0087 | 0.0107 | 0.0097 | 0.0020 | 6 | 6 | 6 |

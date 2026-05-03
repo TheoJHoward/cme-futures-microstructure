@@ -1,0 +1,52 @@
+# Table IA.1a: Results and Classification (46 cells)
+
+Median edge across three independent holdout designs (A: stratified blocks, B: alternative blocks, C: rolling-origin walk-forward). Tier: T1 ≥ 0.20, T2 [0.10, 0.20), T3 [0.04, 0.10), T4 [0.015, 0.04), T5 < 0.015. All 46 cells classified EXPLORATORY (criterion 5: transaction costs not met).
+
+| inst | bucket | median_edge | auc_A | best_arch | best_horizon | tier | classification |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| zc | overnight | 0.3609 | 0.8729 | Transformer | 10 | T1 | EXPLORATORY |
+| zc | afternoon | 0.3591 | 0.8557 | Transformer | 5 | T1 | EXPLORATORY |
+| zc | full_session | 0.3545 | 0.8579 | CNN | 5 | T1 | EXPLORATORY |
+| zc | morning | 0.3399 | 0.8347 | Transformer | 5 | T1 | EXPLORATORY |
+| zs | overnight | 0.2730 | 0.7871 | CNN | 5 | T1 | EXPLORATORY |
+| zc | open | 0.2722 | 0.7853 | Transformer | 5 | T1 | EXPLORATORY |
+| zs | afternoon | 0.2610 | 0.7610 | CNN | 5 | T1 | EXPLORATORY |
+| zs | full_session | 0.2608 | 0.7711 | CNN | 5 | T1 | EXPLORATORY |
+| zs | morning | 0.2157 | 0.7157 | CNN | 5 | T1 | EXPLORATORY |
+| es | asia_overnight | 0.1927 | 0.6927 | CNN | 10 | T2 | EXPLORATORY |
+| es | europe_overnight | 0.1820 | 0.6820 | CNN | 10 | T2 | EXPLORATORY |
+| cl | asia_overnight | 0.1566 | 0.6745 | CNN | 5 | T2 | EXPLORATORY |
+| cl | europe_overnight | 0.1476 | 0.6750 | CNN | 10 | T2 | EXPLORATORY |
+| zs | open | 0.1409 | 0.6409 | Transformer | 5 | T2 | EXPLORATORY |
+| cl | afternoon_close | 0.1197 | 0.6409 | Transformer | 5 | T2 | EXPLORATORY |
+| he | afternoon | 0.1092 | 0.6092 | Transformer | 5 | T2 | EXPLORATORY |
+| cl | full_session | 0.1083 | 0.6083 | LSTM | 5 | T2 | EXPLORATORY |
+| he | full_session | 0.0886 | 0.5910 | Transformer | 5 | T3 | EXPLORATORY |
+| he | morning | 0.0882 | 0.5907 | Transformer | 5 | T3 | EXPLORATORY |
+| cl | midday | 0.0774 | 0.5818 | Transformer | 5 | T3 | EXPLORATORY |
+| es | full_session | 0.0740 | 0.5740 | CNN | 5 | T3 | EXPLORATORY |
+| le | afternoon | 0.0612 | 0.5696 | Transformer | 5 | T3 | EXPLORATORY |
+| le | morning | 0.0520 | 0.5613 | Transformer | 5 | T3 | EXPLORATORY |
+| le | full_session | 0.0495 | 0.5614 | Transformer | 5 | T3 | EXPLORATORY |
+| he | open | 0.0483 | 0.5483 | Transformer | 5 | T3 | EXPLORATORY |
+| cl | open | 0.0435 | 0.5470 | Transformer | 5 | T3 | EXPLORATORY |
+| es | midday | 0.0382 | 0.5382 | Transformer | 10 | T4 | EXPLORATORY |
+| cl | morning | 0.0351 | 0.5365 | Transformer | 5 | T4 | EXPLORATORY |
+| es | afternoon_close | 0.0310 | 0.5310 | Transformer | 10 | T4 | EXPLORATORY |
+| gc | asia_overnight | 0.0297 | 0.5356 | CNN | 5 | T4 | EXPLORATORY |
+| le | open | 0.0282 | 0.5398 | Transformer | 5 | T4 | EXPLORATORY |
+| gc | full_session | 0.0248 | 0.5265 | XGBoost | 5 | T4 | EXPLORATORY |
+| gc | afternoon_close | 0.0241 | 0.5216 | CNN | 60 | T4 | EXPLORATORY |
+| es | open | 0.0223 | 0.5223 | Transformer | 5 | T4 | EXPLORATORY |
+| gc | europe_overnight | 0.0211 | 0.5245 | Transformer | 5 | T4 | EXPLORATORY |
+| gc | midday | 0.0180 | 0.5180 | LSTM | 5 | T4 | EXPLORATORY |
+| nq | asia_overnight | 0.0176 | 0.5235 | XGBoost | 5 | T4 | EXPLORATORY |
+| nq | full_session | 0.0149 | 0.5168 | XGBoost | 5 | T5 | EXPLORATORY |
+| es | morning | 0.0135 | 0.5184 | Transformer | 10 | T5 | EXPLORATORY |
+| nq | open | 0.0135 | 0.5137 | Transformer | 10 | T5 | EXPLORATORY |
+| nq | afternoon_close | 0.0131 | 0.5131 | LSTM | 5 | T5 | EXPLORATORY |
+| nq | europe_overnight | 0.0118 | 0.5119 | Transformer | 5 | T5 | EXPLORATORY |
+| nq | morning | 0.0111 | 0.5155 | LogReg | 30 | T5 | EXPLORATORY |
+| nq | midday | 0.0109 | 0.5117 | Transformer | 5 | T5 | EXPLORATORY |
+| gc | open | 0.0099 | 0.5099 | Transformer | 5 | T5 | EXPLORATORY |
+| gc | morning | 0.0097 | 0.5087 | LogReg | 5 | T5 | EXPLORATORY |
