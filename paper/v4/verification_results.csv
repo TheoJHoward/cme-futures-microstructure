@@ -1,0 +1,72 @@
+claim,paper,actual,tolerance,units,source,status
+Total MBO events (sum of per-inst),6.83024e+09,6.83024e+09,1000000,events,master/v4_scope/events,MATCH
+Number of cells,46,46,0.001,,synth row count,MATCH
+Number of instruments,8,8,0.001,,synth.inst,MATCH
+Cells from spec (4x7+2x5+2x4),46,46,0.001,,bucket schema,MATCH
+Spearman A-B,0.982,0.982,0.005,,,MATCH
+Spearman A-C,0.982,0.982,0.005,,,MATCH
+Spearman B-C,0.975,0.975,0.005,,,MATCH
+Pearson A-B,0.985,0.985,0.005,,,MATCH
+Pearson A-C,0.995,0.995,0.005,,,MATCH
+Pearson B-C,0.979,0.979,0.005,,,MATCH
+T1 count,9,9,0.001,,threshold rule on edge_median,MATCH
+T2 count,8,8,0.001,,threshold rule on edge_median,MATCH
+T3 count,9,9,0.001,,threshold rule on edge_median,MATCH
+T4 count,11,11,0.001,,threshold rule on edge_median,MATCH
+T5 count,9,9,0.001,,threshold rule on edge_median,MATCH
+Top cell instrument,zc,zc,0.001,,synth,MATCH
+Top cell bucket,overnight,overnight,0.001,,synth,MATCH
+Top cell median edge,0.361,0.361,0.005,,,MATCH
+K-Algo cell count,10,10,0.001,,,MATCH
+FIFO cell count,36,36,0.001,,,MATCH
+K-Algo median edge,0.273,0.273,0.005,,,MATCH
+FIFO median edge,0.033,0.033,0.005,,,MATCH
+K-Algo / FIFO median ratio,8.3,8.3,0.5,,,MATCH
+Mann-Whitney U (K-Algo > FIFO),356,356,5,,,MATCH
+Mann-Whitney p < 1e-5,True,True,0.001,,,MATCH
+Mann-Whitney p ~ 1.5e-6 (paper-precise),1.5e-06,1.47858e-06,1e-06,,,MATCH
+Overnight cell count,10,10,0.001,,,MATCH
+RTH cell count,28,28,0.001,,,MATCH
+Full-session cell count,8,8,0.001,,,MATCH
+Overnight median edge,0.152,0.152,0.005,,,MATCH
+RTH median edge,0.041,0.041,0.005,,,MATCH
+Overnight / RTH ratio,3.71,3.72,0.2,,,MATCH
+ES overnight median / RTH median,7.2,7,1.5,,,MATCH
+C/T vs edge Spearman ρ (n=46),-0.65,-0.65,0.02,,,MATCH
+C/T vs edge p < 0.001,True,True,0.001,,,MATCH
+C/T vs edge Spearman ρ FIFO subset,-0.61,-0.61,0.02,,,MATCH
+C/T vs edge Spearman ρ K-Algo subset,-0.94,-0.94,0.02,,,MATCH
+Bounce vs edge Spearman ρ (n=46),0.94,0.94,0.02,,,MATCH
+K-Algo bounce mean,0.7,0.7,0.03,,,MATCH
+FIFO bounce mean,0.56,0.56,0.03,,,MATCH
+NQ cell count,7,7,0.001,,,MATCH
+NQ min edge,0.01,0.011,0.005,,,MATCH
+NQ max edge,0.018,0.018,0.005,,,MATCH
+arch wins (Design A): LightGBM,(no claim),0,—,cells,synth.arch_A,INFO
+arch wins (Design A): XGBoost,(no claim),3,—,cells,synth.arch_A,INFO
+arch wins (Design A): Transformer,(no claim),26,—,cells,synth.arch_A,INFO
+arch wins (Design A): LSTM,(no claim),3,—,cells,synth.arch_A,INFO
+arch wins (Design A): CNN,(no claim),12,—,cells,synth.arch_A,INFO
+arch wins (Design A): LogReg,(no claim),2,—,cells,synth.arch_A,INFO
+Simple-vs-ML Spearman ρ (n=43),0.97,0.97,0.02,,,MATCH
+Median capture ratio (uncapped),0.895,0.896,0.01,,,MATCH
+Cells with capture > 0.80 (uncapped),30,30,0.001,,,MATCH
+Cells with capture < 0.20 (uncapped),0,0,0.001,,,MATCH
+Cells excluded (full_session OOM),3,3,0.001,,,MATCH
+Max single-feature pct_of_signal (across all cells),5,2.16,5.0,percent (claim: < 5.0),a9 non-baseline ablations,MATCH
+All single-feature pct < 5%,True,True,0.001,,,MATCH
+A9 cells ablated,17,17,0.001,,,MATCH
+Edge vs Scenario-C surplus Spearman ρ,0.89,0.89,0.02,,,MATCH
+5s move ticks vs edge Spearman ρ,-0.96,-0.96,0.02,,,MATCH
+A10 retail profitable (cost $2.5/side),0,0,0.001,,re-derived inline,MATCH
+A10 member profitable (cost $0.5/side),0,0,0.001,,re-derived inline,MATCH
+A10 mm profitable (cost $0.1/side),46,46,0.001,,re-derived inline,MATCH
+A10 coloc profitable (cost $0.05/side),46,46,0.001,,re-derived inline,MATCH
+Crit 1 (Bonferroni Design A) pass count,46,46,0.001,,,MATCH
+Crit 2 (5/6 blocks Design A) pass count,46,46,0.001,,,MATCH
+Crit 3 (5/6 blocks Design B) pass count,45,45,0.001,,,MATCH
+Crit 4 (5/8 folds Design C) pass count,46,46,0.001,,,MATCH
+Crit 5 (transaction costs) pass count,0,0,0.001,,,MATCH
+All cells classified EXPLORATORY,46,46,0.001,,,MATCH
+Cells with edge > 0.01 in ALL 3 designs (synth.all_pass_3sig),40,40,0.001,,,MATCH
+Cells with edge > 0.05 in ALL 3 designs (synth.all_pass_meaningful),22,22,0.001,,,MATCH
