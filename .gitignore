@@ -89,3 +89,7 @@ desktop.ini
 /PC2_TRANSFER_v4/scripts/
 /PC2_TRANSFER_v4/pilot/pilot_results.json
 /PC2_TRANSFER_v4/pilot/pilot_run_pc1.log
+
+# AI tool session state — do not commit
+.claude/
+*.url
